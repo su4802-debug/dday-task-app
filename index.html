@@ -211,10 +211,32 @@
   .grp-p{display:inline-flex;align-items:center;gap:6px;font-size:13px}.grp-p .bar{width:90px}
   #tbody tr.in-grp td:first-child{box-shadow:inset 3px 0 0 #c7d4fb}
   .grp-sw{font-size:13px;color:var(--sub);white-space:nowrap}
-  .catpick{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
-  .catpick .cp{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}
-  .catpick .cp:hover{background:#f6f8fc}.catpick .cp.done{opacity:.6}
-  .catpick .cp .dd{font-size:11px;padding:0 7px}
+  .catdb{grid-template-columns:1fr!important;gap:10px}
+  .cattop{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .catpick{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  #catList2{max-height:52vh;overflow:auto}
+  .catpick .cph,.catpick .cp{display:grid;grid-template-columns:34px 70px minmax(0,1fr) 150px 92px 92px;align-items:center;gap:10px;padding:9px 12px}
+  .catpick .cph{background:#f6f8fc;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:#5b6478}
+  .catpick .cp{border-bottom:1px solid #eef1f6;cursor:pointer;font-size:14px}
+  .catpick .cp:last-child{border-bottom:0}
+  .catpick .cp:hover{background:#f6f8fc}.catpick .cp.on{background:#eef4ff}.catpick .cp.done{opacity:.6}
+  .catpick .cp .dd{font-size:11px;padding:1px 7px;justify-self:start}
+  .catpick .cp .tt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .catpick .cp .ct{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#5b6478}
+  .catpick .cp .ct.none{color:#aab1bf}
+  .catpick .cp .cx{font-size:12px;color:#5b6478;white-space:nowrap}
+  .catpick .cc{display:flex;align-items:center;justify-content:center}
+  .catpick input[type=checkbox]{width:17px;height:17px;margin:0}
+  @media (max-width:760px){
+    .cattop{grid-template-columns:1fr}
+    .catpick .cph,.catpick .cp{grid-template-columns:30px 62px minmax(0,1fr);gap:8px;padding:10px}
+    .catpick .cph span:nth-child(n+4){display:none}
+    .catpick .cp .cx{display:none}
+    .catpick .cp .ct{grid-column:3;margin-top:-4px}
+    .catpick .cp .ct.none{display:none}
+    .catpick .cp .tt{white-space:normal}
+    #catList2{max-height:none}
+  }
   .sedit .slist{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px}
   .srow{display:grid;grid-template-columns:22px 1fr 140px 130px 96px 30px;gap:6px;align-items:center}
   .sedit.nopg .srow{grid-template-columns:22px 1fr 140px 130px 34px}
@@ -633,13 +655,18 @@
 
 <!-- ============ 발송 로그 ============ -->
 <datalist id="catList"></datalist>
-<dialog id="catDlg" class="md">
-  <div class="dh"><span>📁 대분류로 묶기</span><button class="btn sm" data-close>✕</button></div>
-  <div class="db">
-    <div class="f"><label>대분류 이름</label><input id="catName" list="catList" maxlength="60" placeholder="예: 신규 매장 오픈 프로젝트"></div>
-    <div class="hint" style="margin:-4px 0 8px">묶을 업무를 체크하세요. 이미 다른 대분류에 있는 업무를 체크하면 이 대분류로 옮겨집니다.</div>
-    <input type="search" id="catQ" placeholder="업무 검색" style="width:100%;margin-bottom:8px">
-    <div id="catList2" class="catpick"></div>
+<dialog id="catDlg" class="lg">
+  <div class="dh"><span>📁 대분류로 묶기</span><span class="sp" style="flex:1"></span><button class="btn sm" data-close>✕</button></div>
+  <div class="db catdb">
+    <div class="cattop">
+      <div class="f"><label>대분류 이름</label><input id="catName" list="catList" maxlength="60" placeholder="예: 신규 매장 오픈 프로젝트"></div>
+      <div class="f"><label>업무 찾기</label><input type="search" id="catQ" placeholder="업무명·대분류 검색"></div>
+    </div>
+    <div class="hint">묶을 업무를 체크하세요. 이미 다른 대분류에 있는 업무를 체크하면 이 대분류로 옮겨집니다.</div>
+    <div class="catpick">
+      <div class="cph"><label class="cc"><input type="checkbox" id="catAll" title="보이는 업무 전체 선택"></label><span>D-day</span><span>업무명</span><span>현재 대분류</span><span class="cx">마감일</span><span class="cx">진행률</span></div>
+      <div id="catList2"></div>
+    </div>
   </div>
   <div class="df"><span class="hint" id="catCnt"></span><span class="sp"></span><button class="btn" data-close>취소</button><button class="btn primary" id="catGo">묶기</button></div>
 </dialog>
@@ -1097,14 +1124,26 @@ function drawCat() {
   const picked = new Set($$('#catList2 input:checked').map(x => x.value));
   const ts = tasks.filter(t => !q || (t.title + ' ' + t.category).toLowerCase().includes(q))
     .sort((a, b) => (isOpen(a) ? 0 : 1) - (isOpen(b) ? 0 : 1) || (a.dday ?? 1e5) - (b.dday ?? 1e5));
-  $('#catList2').innerHTML = ts.map(t => `<label class="cp ${isOpen(t) ? '' : 'done'}"><input type="checkbox" value="${esc(t.id)}" ${picked.has(t.id) || (name && t.category === name && !$('#catList2').dataset.touched) ? 'checked' : ''}>
-    <span class="dd ${ddClass(t)}">${isOpen(t) ? ddLabel(t.dday) : '완료'}</span><b>${esc(t.title)}</b>${t.category ? `<span class="chip">📁 ${esc(t.category)}</span>` : ''}</label>`).join('') || '<div class="hint">업무가 없습니다.</div>';
-  $('#catCnt').textContent = $$('#catList2 input:checked').length + '건 선택';
+  $('#catList2').innerHTML = ts.map(t => {
+    const on = picked.has(t.id) || (name && t.category === name && !$('#catList2').dataset.touched);
+    return `<label class="cp ${isOpen(t) ? '' : 'done'} ${on ? 'on' : ''}"><span class="cc"><input type="checkbox" value="${esc(t.id)}" ${on ? 'checked' : ''}></span>
+    <span class="dd ${ddClass(t)}">${isOpen(t) ? ddLabel(t.dday) : '완료'}</span><span class="tt" title="${esc(t.title)}">${esc(t.title)}</span>
+    <span class="ct ${t.category ? '' : 'none'}" title="${esc(t.category)}">${t.category ? '📁 ' + esc(t.category) : '미분류'}</span>
+    <span class="cx">${esc(t.due || '-')}</span><span class="cx">${t.progress}%</span></label>`;
+  }).join('') || '<div class="hint" style="padding:14px">업무가 없습니다.</div>';
+  catCount();
 }
+function catCount() {
+  const all = $$('#catList2 input'), n = all.filter(x => x.checked).length;
+  all.forEach(x => x.closest('.cp').classList.toggle('on', x.checked));
+  $('#catAll').checked = all.length > 0 && n === all.length; $('#catAll').indeterminate = n > 0 && n < all.length;
+  $('#catCnt').textContent = n + '건 선택';
+}
+$('#catAll').addEventListener('change', e => { $$('#catList2 input').forEach(x => (x.checked = e.target.checked)); $('#catList2').dataset.touched = '1'; catCount(); });
 $('#btnCat').onclick = () => { delete $('#catList2').dataset.touched; openCat(''); };
 $('#catQ').addEventListener('input', drawCat);
 $('#catName').addEventListener('input', () => { delete $('#catList2').dataset.touched; drawCat(); });
-$('#catList2').addEventListener('change', () => { $('#catList2').dataset.touched = '1'; $('#catCnt').textContent = $$('#catList2 input:checked').length + '건 선택'; });
+$('#catList2').addEventListener('change', () => { $('#catList2').dataset.touched = '1'; catCount(); });
 $('#catGo').onclick = async () => {
   const name = $('#catName').value.trim(), ids = $$('#catList2 input:checked').map(x => x.value);
   if (!name) { toast('대분류 이름을 입력하세요.', true); $('#catName').focus(); return; }
