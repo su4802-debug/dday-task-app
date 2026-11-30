@@ -79,7 +79,12 @@
     const subject = fill((custom && custom.subject) || cfg.mailSubject, v);
     const body = fill((custom && custom.body) || cfg.mailBody, v);
     const url = v['보고링크'];
-    return { subject: subject, body: body, url: url, html: mailHtml(body, null, url, '진행 현황 보고하기') };
+    let html = mailHtml(body, null, url, '진행 현황 보고하기');
+    const ss = (t.subtasks || []).filter(x => !x.who || x.who === (w && w.name));
+    if (ss.length) html = html.replace(/<\/div>$/, '<p style="margin:16px 0 6px;font-size:13px;color:#666">📋 내 세부 업무</p><table style="border-collapse:collapse;font-size:13px">' +
+      ss.map(x => '<tr><td style="padding:4px 10px 4px 0">' + (x.status === '완료' ? '✅' : '⬜') + ' ' + esc(x.title) + '</td><td style="padding:4px 10px 4px 0;color:#666">' +
+        (x.due ? x.due + ' (' + ddLabel(x.dday) + ')' : '') + '</td><td style="padding:4px 0"><b>' + x.progress + '%</b></td></tr>').join('') + '</table></div>');
+    return { subject: subject, body: body, url: url, html: html };
   }
 
   /** 카톡 안내문.  scope: 작업자 ID | 'all'.  mode: auto | request | check */
@@ -347,7 +352,7 @@
         (r.expected ? '<span>예상 ' + esc(String(r.expected).slice(2).replace(/-/g, '.')) + '</span>' : '') +
         (r.editedAt ? '<span class="edited" title="' + esc(r.editedAt) + ' 수정">수정됨</span>' : '') +
         (opts.editable && r.mine && r.id ? '<button type="button" class="rl-edit" data-edit="' + esc(r.id) + '">✏️ 수정</button>' : '') + '</div>' +
-        '<div class="txt">' + esc(r.content) + '</div>' + photoThumbs(r.photos, opts.supa, 0, r.photosDeleted) + '</td></tr>';
+        '<div class="txt">' + esc(r.content) + '</div>' + (r.subs && r.subs.length ? '<div style="margin-top:6px;font-size:12.5px;color:#475467">📋 ' + r.subs.map(x => esc(x.title) + ' ' + x.prev + '→<b>' + x.progress + '%</b>').join(' · ') + '</div>' : '') + photoThumbs(r.photos, opts.supa, 0, r.photosDeleted) + '</td></tr>';
     }).join('');
     const bar = '<div class="rlog-bar"><span class="cnt">총 <b>' + list.length + '</b>건 · 최신순</span>' +
       (opts.multi && mineCnt ? '<span style="flex:1"></span><button type="button" class="on" onclick="var w=this.closest(\'.rlog-wrap\');w.classList.remove(\'only-mine\');this.className=\'on\';this.nextSibling.className=\'\'">전체</button><button type="button" onclick="var w=this.closest(\'.rlog-wrap\');w.classList.add(\'only-mine\');this.className=\'on\';this.previousSibling.className=\'\'">내 보고 (' + mineCnt + ')</button>' : '') + '</div>';

@@ -91,6 +91,18 @@
   .edf{display:flex;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
   .edf .submit{flex:2;margin:0}.btn2{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
   @media (max-width:560px){ .ed{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0} .ed form{max-height:100dvh;height:100%} .edb{flex:1} }
+  .sline{padding:10px 0;border-top:1px solid var(--line)}.sline:first-of-type{border-top:0}
+  .st1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.st1 b{font-size:14.5px}
+  .st1 .dd{font-size:11px;padding:1px 8px;margin:0}
+  .who{font-size:12px;color:var(--sub)}
+  .st2{display:flex;align-items:center;gap:8px;margin-top:6px}.st2 .bar{flex:1}.st2 .p{font-weight:700;font-size:13px;min-width:38px;text-align:right}
+  .subin{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+  .sitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfe}
+  .sq{display:flex;gap:5px;margin-top:8px;align-items:center;flex-wrap:wrap}
+  .sq button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px;cursor:pointer}
+  .sq button.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+  .sq output{margin-left:auto;font-weight:800}
+  input[type=range]:disabled{opacity:.6}
   .phs{display:flex;flex-wrap:wrap;gap:8px}
   .phs .ph{position:relative;width:76px;height:76px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#f2f4f7}
   .phs .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -150,6 +162,7 @@ function api(fn, ...args) {
     : { p_token: args[0], p_progress: Math.round(Number(args[1].progress) || 0), p_status: args[1].status,
         p_expected: args[1].expected || null, p_content: args[1].content };
   if (fn !== 'reportLoad' && args[1].photos && args[1].photos.length) p.p_photos = args[1].photos;
+  if (fn !== 'reportLoad' && args[1].subs && args[1].subs.length) p.p_subs = args[1].subs;
   return SB.rpc(fn === 'reportLoad' ? 'report_load' : 'report_submit', p).then(r => {
     if (r.error) throw new Error(/Failed to fetch/i.test(r.error.message) ? '서버에 연결할 수 없습니다. 잠시 후 다시 시도하세요.' : r.error.message);
     return r.data;
@@ -286,15 +299,28 @@ function render(d) {
         <span class="s">${esc(w.status)}${w.expected ? ' · 예상 ' + esc(w.expected.slice(5)) : ''}${w.lastReportAt ? ' · 보고 ' + esc(w.lastReportAt.slice(5)) : ' · 보고 없음'}</span></div>`).join('') + `</div>`;
   }
 
+  const subs = d.subtasks || [], mySubs = subs.filter(s => s.mine);
+  const sdd = s => s.status === '완료' ? '<span class="dd fin">완료</span>' : s.dday === null || s.dday === undefined ? '' : `<span class="dd ${s.dday < 0 ? 'over' : s.dday <= 3 ? 'soon' : ''}">${ddLabel(s.dday)}</span>`;
+  if (subs.length && (meDone || !mySubs.length || subs.length > mySubs.length)) {
+    html += `<div class="card"><h2>📋 세부 업무 <span class="sub" style="font-weight:500;font-size:12.5px">${subs.filter(s => s.status === '완료').length}/${subs.length} 완료</span></h2>` +
+      subs.map(s => `<div class="sline"><div class="st1">${sdd(s)}<b>${esc(s.title)}</b><span class="who">${s.who ? esc(s.who) : '전체 공통'}${s.mine ? ' · 내 담당' : ''}</span></div>
+        <div class="st2"><span class="bar"><i class="${s.status === '완료' ? 'ok' : ''}" style="width:${s.progress}%"></i></span><span class="p">${s.progress}%</span>${s.due ? `<span class="who">마감 ${esc(s.due.slice(5))}</span>` : ''}</div></div>`).join('') + `</div>`;
+  }
   if (meDone) {
     html += `<div class="card msg"><div class="big">✅</div><b>내 작업을 완료 보고했습니다.</b><div class="hint">완료일 ${esc(me.doneDate || '')}${multi && t.status !== '완료' ? ' · 다른 작업자가 마치면 업무가 완료됩니다.' : ''}</div></div>`;
   } else {
     const st = me.status === '보류' ? '보류' : '진행중';
     html += `<form class="card" id="f" autocomplete="off">
       <h2>✏️ 내 진행 상황 입력</h2>
-      <label class="l">진행률</label>
+      ${mySubs.length ? `<label class="l">📋 내 세부 업무 진행률 <span class="sub" style="font-weight:500">(세부 업무마다 체크 → 내 진행률 자동 계산)</span></label>
+      <div class="subin">${mySubs.map(s => `<div class="sitem" data-sid="${esc(s.id)}" data-v="${s.progress}">
+        <div class="st1">${sdd(s)}<b>${esc(s.title)}</b>${s.due ? `<span class="who">마감 ${esc(s.due.slice(5))}</span>` : ''}${!s.who ? '<span class="who">· 전체 공통</span>' : ''}</div>
+        <div class="sq">${[0, 25, 50, 75, 100].map(v => `<button type="button" data-sp="${v}" class="${s.progress === v ? 'on' : ''}">${v === 100 ? '✓ 완료' : v + '%'}</button>`).join('')}<output>${s.progress}%</output></div></div>`).join('')}</div>
+      <label class="l">내 진행률 <span class="sub" style="font-weight:500">(자동)</span></label>
+      <div class="range"><input type="range" name="progress" min="0" max="100" step="1" value="${me.progress}" disabled><output id="po">${me.progress}%</output></div>`
+      : `<label class="l">진행률</label>
       <div class="range"><input type="range" name="progress" min="0" max="100" step="5" value="${me.progress}"><output id="po">${me.progress}%</output></div>
-      <div class="quick">${[0, 25, 50, 75, 90].map(v => `<button type="button" data-p="${v}">${v}%</button>`).join('')}</div>
+      <div class="quick">${[0, 25, 50, 75, 90].map(v => `<button type="button" data-p="${v}">${v}%</button>`).join('')}</div>`}
       <label class="l">상태</label>
       <div class="seg">
         <label><input type="radio" name="status" value="진행중" ${st === '진행중' ? 'checked' : ''}>진행중</label>
@@ -334,6 +360,25 @@ function bind(t) {
     sync();
   });
   f.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { f.progress.value = b.dataset.p; sync(); });
+  const items = [...f.querySelectorAll('.sitem')];
+  const recalcSubs = () => {
+    if (!items.length) return;
+    const vals = items.map(x => +x.dataset.v), avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    f.progress.value = avg;
+    if (vals.every(v => v === 100)) f.querySelector('[value=완료]').checked = true;
+    else if (f.status.value === '완료') f.querySelector('[value=진행중]').checked = true;
+    sync();
+  };
+  items.forEach(it => it.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+    it.dataset.v = b.dataset.sp; it.querySelector('output').textContent = b.dataset.sp + '%';
+    it.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b)); recalcSubs();
+  }));
+  if (items.length) f.addEventListener('change', e => {
+    if (e.target.name === 'status' && e.target.value === '완료') {           // 완료 선택 → 내 세부 업무 모두 완료
+      items.forEach(it => { it.dataset.v = 100; it.querySelector('output').textContent = '100%'; it.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x.dataset.sp === '100')); });
+      recalcSubs();
+    }
+  });
   if (HAS_GAS) PICS.forEach(p => URL.revokeObjectURL(p.url)); PICS = []; drawPics();
   $('#phIn').addEventListener('change', async e => {
     const files = [...e.target.files]; e.target.value = '';
@@ -347,7 +392,8 @@ function bind(t) {
   $('#phs').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; URL.revokeObjectURL(PICS[+b.dataset.rm].url); PICS.splice(+b.dataset.rm, 1); drawPics(); });
   f.addEventListener('submit', async e => {
     e.preventDefault();
-    const data = { progress: f.progress.value, status: f.status.value, expected: f.expected.value, content: f.content.value.trim() };
+    const data = { progress: f.progress.value, status: f.status.value, expected: f.expected.value, content: f.content.value.trim(),
+      subs: items.map(x => ({ id: x.dataset.sid, progress: +x.dataset.v })) };
     if (!data.content.length) { toast('진행 내용을 입력하세요.', true); f.content.focus(); return; }
     if (data.status === '완료' && !confirm('완료로 보고하면 내 알림이 중지됩니다. 완료 보고할까요?')) return;
     $('#sb').disabled = true; $('#sb').textContent = '보내는 중…';

@@ -44,6 +44,24 @@
       history: w.history || '', dday: dday, sort: w.sort
     };
   }
+  /* 세부 업무 칸이 아직 없으면(업데이트 SQL 전) 예전 방식으로 조회 */
+  let HAS_SUBS = true;
+  async function selTasks(build) {
+    if (HAS_SUBS) {
+      const r = await build(sb.from('tasks').select('*, workers(*), subtasks(*)'));
+      if (!r.error) return r.data;
+      if (!/subtasks|relationship/i.test(r.error.message)) throw new Error(errMsg(r.error));
+      HAS_SUBS = false;
+    }
+    return q(build(sb.from('tasks').select('*, workers(*)')));
+  }
+  function mapSubs(t, today, ws) {
+    return (t.subtasks || []).slice().sort((a, b) => a.sort - b.sort).map(s => {
+      const w = ws.find(x => x.id === s.worker_id);
+      return { id: s.id, title: s.title, due: s.due || '', dday: s.due ? DD.diffDays(today, s.due) : null, progress: s.progress, status: s.status,
+        workerId: s.worker_id || '', who: w ? w.name : '' };
+    });
+  }
   function mapTask(t, today) {
     const dday = t.due ? DD.diffDays(today, t.due) : null;
     const ws = (t.workers || []).slice().sort((a, b) => a.sort - b.sort || String(a.created_at).localeCompare(String(b.created_at))).map(w => mapWorker(w, dday));
@@ -55,17 +73,17 @@
       lastReportAt: DD.fmtTs(t.last_report_at), lastReport: t.last_report || '',
       dday: dday, risk: !!(t.expected && t.due && t.expected > t.due),
       owner: ws.map(w => w.name).join(', '), email: ws.map(w => w.email).filter(Boolean).join(', '),
-      phone: ws.map(w => w.phone).filter(Boolean).join(', '), workers: ws
+      phone: ws.map(w => w.phone).filter(Boolean).join(', '), workers: ws, subtasks: mapSubs(t, today, ws)
     };
   }
   async function allTasks() {
     const today = DD.todayKst();
-    const rows = await q(sb.from('tasks').select('*, workers(*)').order('created_at', { ascending: true }));
+    const rows = await selTasks(b => b.order('created_at', { ascending: true }));
     return rows.map(t => mapTask(t, today));
   }
   async function oneTask(id) {
     if (id === 'TEST') await rpc('admin_ensure_test_task');
-    const rows = await q(sb.from('tasks').select('*, workers(*)').eq('id', id));
+    const rows = await selTasks(b => b.eq('id', id));
     if (!rows.length) throw new Error('업무를 찾을 수 없습니다.');
     return mapTask(rows[0], DD.todayKst());
   }
@@ -134,7 +152,7 @@
   }
 
   async function getTestSandbox() {
-    const [rows, c] = await Promise.all([q(sb.from('tasks').select('*, workers(*)').eq('id', 'TEST')), cfg()]);
+    const [rows, c] = await Promise.all([selTasks(b => b.eq('id', 'TEST')), cfg()]);
     if (!rows.length) return { none: true, workers: [], reports: [] };     // 초기화 후: 테스트 업무 없음
     const t = mapTask(rows[0], DD.todayKst());
     const base = baseOf(c);
@@ -189,6 +207,11 @@
       if (recurId || d.recurId !== undefined) p.recurId = recurId;
       const id = await rpc('admin_save_task', { p });
       if (d.importance !== undefined) await setPriority(id, d.importance, d.priority);
+      if (d.subtasks !== undefined && (d.subtasks.length || HAS_SUBS)) {
+        const r = await sb.rpc('admin_save_subtasks', { p_task: id, p_subs: d.subtasks });
+        if (r.error) throw new Error(/admin_save_subtasks|subtasks/i.test(r.error.message) && /function|schema|relation/i.test(r.error.message)
+          ? '세부 업무 기능이 아직 설정되지 않았습니다. Supabase SQL Editor 에서 supabase/upgrade-subtasks.sql 을 실행하세요. (업무 내용은 저장됨)' : errMsg(r.error));
+      }
       if (created) {
         const tp = await q(sb.from('templates').select('publish_count').eq('id', recurId).single());
         await q(sb.from('templates').update({ last_published: new Date().toISOString(), publish_count: (tp.publish_count || 0) + 1 }).eq('id', recurId));

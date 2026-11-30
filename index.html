@@ -201,6 +201,15 @@
   .g2 > *,.g-form > *{min-width:0}
   .tc-grid{display:grid;grid-template-columns:2fr 1fr;gap:10px}
   .pq{white-space:nowrap}
+  .sedit .slist{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px}
+  .srow{display:grid;grid-template-columns:22px 1fr 140px 130px 96px 30px;gap:6px;align-items:center}
+  .sedit.nopg .srow{grid-template-columns:22px 1fr 140px 130px 34px}
+  .srow .sn{font-size:12px;color:var(--sub);text-align:center;font-weight:700}
+  .srow input,.srow select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;min-width:0;background:#fff}
+  .srow select[hidden]{display:none}
+  .srow .x{border:0;background:#f2f4f7;border-radius:8px;height:32px;cursor:pointer}
+  .subsum{margin-top:5px;font-size:12px;color:var(--sub)}
+  .subsum .dd{font-size:11px;padding:0 6px}
   .qsel{border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:12.5px;background:#fff;cursor:pointer;font-family:inherit}
   .qsel.imp{display:block;width:100%;margin-bottom:4px;font-weight:600}
   .qsel.prio{display:block;width:100%}
@@ -306,6 +315,11 @@
     .toolbar select{flex:1 1 30%}
     .toolbar #btnDashAdd{flex:1 1 100%;order:-1}
     .tc-grid{grid-template-columns:1fr}
+    .sedit.nopg .srow,.srow{grid-template-columns:22px 1fr 36px;row-gap:6px;padding:8px 0;border-bottom:1px dashed var(--line)}
+    .srow [data-s=title]{grid-column:2/3}
+    .srow .x{grid-column:3;grid-row:1}
+    .srow [data-s=due],.srow [data-s=who],.srow [data-s=progress]{grid-column:2/4}
+    .srow input,.srow select{font-size:15px;padding:9px 10px}
     #rBody tr.rg{margin:0;border-radius:0;border-top:0}
     #rBody tr.rg-first{border-top:1px solid var(--line);border-radius:14px 14px 0 0;margin-top:10px}
     #rBody tr.rg-last{border-radius:0 0 14px 14px}
@@ -638,6 +652,7 @@
       <div class="f"><label>중요도</label><select name="importance"><option value="3">🔴 높음</option><option value="2" selected>🟡 보통</option><option value="1">⚪ 낮음</option></select></div>
       <div class="f"><label>우선순위 (1순위가 가장 먼저)</label><select name="priority"><option value="">미지정</option><option value="1">1순위</option><option value="2">2순위</option><option value="3">3순위</option><option value="4">4순위</option><option value="5">5순위</option></select></div>
       <div class="wedit" id="taskWorkers"></div>
+      <div class="wedit sedit" id="taskSubs"></div>
       <div class="f full"><label>메모 (관리자용)</label><textarea name="memo" style="min-height:44px"></textarea></div>
       <div class="box" id="recurBox">
         <label class="switch" id="recurChk"><input type="checkbox" name="makeRecurring"><b>반복업무로 등록</b> <span class="hint">— 다음 회차부터 [반복업무] 탭에서 클릭으로 발행 (작업자 구성 그대로)</span></label>
@@ -838,7 +853,7 @@ function addWorkerRow(box, w) {
     <input data-k="phone" placeholder="010-0000-0000" inputmode="tel" value="${esc(w.phone || '')}">
     <input data-k="email" type="email" placeholder="name@company.com" value="${esc(w.email || '')}">
     ${pg ? `<select data-k="status">${STATUSES.map(s => `<option${s === (w.status || '대기') ? ' selected' : ''}>${s}</option>`).join('')}</select>
-      <input data-k="progress" type="number" min="0" max="100" step="5" value="${w.progress ?? 0}">` : ''}
+      <input data-k="progress" type="number" min="0" max="100" step="1" value="${w.progress ?? 0}">` : ''}
     <button type="button" class="x" title="작업자 삭제">✕</button>`;
   r.querySelector('.x').onclick = () => {
     if (wl.children.length === 1) return toast('작업자는 최소 1명이어야 합니다.', true);
@@ -864,6 +879,53 @@ function readWorkers(box) {
     const g = k => { const el = r.querySelector(`[data-k=${k}]`); return el ? el.value.trim() : undefined; };
     return { id: r.dataset.id, name: g('name'), phone: g('phone'), email: g('email'), status: g('status'), progress: g('progress') };
   }).filter(w => w.name);
+}
+/* ---------- 세부 업무 편집기 ---------- */
+function subWho(sel, cur) {
+  const names = readWorkers($('#taskWorkers')).map(w => w.name);
+  const v = cur !== undefined ? cur : sel.value;
+  sel.innerHTML = '<option value="">👥 전체 공통</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
+    (v && !names.includes(v) ? `<option value="${esc(v)}">${esc(v)} (작업자 목록에 없음)</option>` : '');
+  sel.value = v || '';
+}
+function subRow(s, withPg) {
+  const d = document.createElement('div'); d.className = 'srow'; if (s.id) d.dataset.id = s.id;
+  d.innerHTML = `<span class="sn"></span><input data-s="title" placeholder="세부 업무명 (예: 자료 수집)" value="${esc(s.title || '')}">
+    <input data-s="due" type="date" value="${esc(s.due || '')}" title="세부 마감일">
+    <select data-s="who" title="담당"></select>
+    <select data-s="progress" title="진행률" ${withPg ? '' : 'hidden'}>${[...new Set([0, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100, Number(s.progress || 0)])].sort((a, b) => a - b).map(p => `<option value="${p}" ${Number(s.progress || 0) === p ? 'selected' : ''}>${p === 100 ? '✓ 완료' : p + '%'}</option>`).join('')}</select>
+    <button type="button" class="x" title="빼기">✕</button>`;
+  subWho(d.querySelector('[data-s=who]'), s.who || '');
+  return d;
+}
+function numberSubs(box) { [...box.querySelectorAll('.srow .sn')].forEach((x, i) => x.textContent = i + 1); box.querySelector('.sempty').hidden = !!box.querySelector('.srow'); }
+function renderSubEditor(box, subs, withPg) {
+  box.innerHTML = `<div class="wh"><b>📋 세부 업무</b><span class="hint">업무를 나눠 각각 마감일·담당·진행률을 관리 (선택 · 넣으면 업무 진행률 = 세부 업무 평균)</span><button type="button" class="btn sm" data-sadd>+ 세부 업무 추가</button></div>
+    <div class="slist"></div><div class="sempty hint" style="padding:6px 2px">세부 업무 없음 — 작업자가 업무 전체 진행률을 직접 보고합니다.</div>`;
+  const list = box.querySelector('.slist');
+  box.dataset.pg = withPg ? '1' : ''; box.classList.toggle('nopg', !withPg);
+  subs.forEach(s => list.appendChild(subRow(s, withPg)));
+  numberSubs(box);
+  box.querySelector('[data-sadd]').onclick = () => {
+    const r = subRow({}, box.dataset.pg === '1'); list.appendChild(r); numberSubs(box); r.querySelector('[data-s=title]').focus();
+  };
+  box.onclick = e => { const x = e.target.closest('.srow .x'); if (x) { x.closest('.srow').remove(); numberSubs(box); } };
+}
+function readSubs(box) {
+  return [...box.querySelectorAll('.srow')].map(r => {
+    const g = k => r.querySelector(`[data-s=${k}]`).value.trim();
+    return { id: r.dataset.id || '', title: g('title'), due: g('due'), worker: g('who'), progress: box.dataset.pg === '1' ? g('progress') : '' };
+  }).filter(s => s.title);
+}
+// 작업자 이름이 바뀌면 세부 업무 담당 목록도 갱신
+document.addEventListener('input', e => { if (e.target.closest('#taskWorkers')) $$('#taskSubs [data-s=who]').forEach(sel => subWho(sel)); });
+document.addEventListener('click', e => { if (e.target.closest('#taskWorkers .x, #taskWorkers [data-wadd]')) setTimeout(() => $$('#taskSubs [data-s=who]').forEach(sel => subWho(sel))); });
+/** 목록·상세용 세부 업무 요약 */
+function subSummary(t) {
+  const ss = t.subtasks || []; if (!ss.length) return '';
+  const done = ss.filter(s => s.status === '완료').length;
+  const next = ss.filter(s => s.status !== '완료' && s.dday !== null).sort((a, b) => a.dday - b.dday)[0];
+  return `<div class="subsum">📋 세부 <b>${done}/${ss.length}</b> 완료${next ? ` · 다음 <b>${esc(next.title)}</b> <span class="dd ${next.dday < 0 ? 'over' : next.dday <= 3 ? 'soon' : 'ok'}">${ddLabel(next.dday)}</span>` : ''}</div>`;
 }
 let KNOWN = {};   // 이름 → {phone, email} (작업자 이름 자동완성)
 
@@ -937,7 +999,7 @@ function renderTasks() {
       <td><input type="checkbox" class="chk" data-act="done" ${done ? 'checked' : ''} title="전원 완료 처리"></td>
       <td><span class="dd ${ddClass(t)}">${done ? '완료' : ddLabel(t.dday)}</span></td>
       <td><span class="ttl" data-act="detail">${esc(t.title)}</span> ${t.recurId ? '<span class="chip rep">반복</span>' : ''}${t.id === 'TEST' ? '<span class="chip" style="background:#fef3c7;color:#92400e">🧪 테스트 · 자동알림 제외</span>' : ''}
-        ${t.desc ? `<div class="sub clip">${esc(t.desc)}</div>` : ''}</td>
+        ${t.desc ? `<div class="sub clip">${esc(t.desc)}</div>` : ''}${subSummary(t)}</td>
       <td class="pq"><select class="qsel imp imp-${t.importance}" data-q="importance" title="중요도">${[3, 2, 1].map(n => `<option value="${n}" ${t.importance === n ? 'selected' : ''}>${IMP[n]}</option>`).join('')}</select>
         <select class="qsel prio" data-q="priority" title="우선순위"><option value="">순위 -</option>${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${t.priority === n ? 'selected' : ''}>${n}순위</option>`).join('')}</select></td>
       <td style="max-width:300px">${t.workers.map(wkChip).join('')}${t.workers.length > 1 ? `<div class="sub">완료 ${t.workers.filter(w => w.status === '완료').length}/${t.workers.length}명</div>` : ''}</td>
@@ -1012,6 +1074,7 @@ function openTask(t) {
   ['id','recurId','title','desc','due','expected','memo'].forEach(k => taskForm.elements[k].value = v[k] ?? '');
   taskForm.elements.importance.value = String(v.importance ?? 2); taskForm.elements.priority.value = v.priority == null ? '' : String(v.priority);
   renderWorkerEditor($('#taskWorkers'), t ? t.workers : [], true);
+  renderSubEditor($('#taskSubs'), t ? (t.subtasks || []) : [], !!t);
   $('#recurOpts').hidden = true;
   $('#recurChk').hidden = !!(t && t.recurId);
   $('#recurLinked').hidden = !(t && t.recurId);
@@ -1034,7 +1097,7 @@ taskForm.onsubmit = async e => {
   const f = taskForm.elements;
   const d = { id: f.id.value, recurId: f.recurId.value, title: f.title.value.trim(), desc: f.desc.value, due: f.due.value,
     expected: f.expected.value, memo: f.memo.value, workers: readWorkers($('#taskWorkers')),
-    importance: f.importance.value, priority: f.priority.value,
+    importance: f.importance.value, priority: f.priority.value, subtasks: readSubs($('#taskSubs')),
     makeRecurring: f.makeRecurring.checked ? 'Y' : 'N', cycle: f.cycle.value, dueRule: f.dueRule.value,
     notifyNow: f.notifyNow.checked ? 'Y' : 'N' };
   if (!d.workers.length) return toast('작업자를 한 명 이상 입력하세요.', true);
@@ -1063,6 +1126,14 @@ async function openDetail(t) {
       ${t.desc ? `<b>업무 내용</b><span style="white-space:pre-wrap">${esc(t.desc)}</span>` : ''}
       ${t.memo ? `<b>메모</b><span>${esc(t.memo)}</span>` : ''}
     </div>
+    ${(t.subtasks || []).length ? `<h3 style="font-size:15px;margin:0 0 8px">📋 세부 업무 (${t.subtasks.filter(s => s.status === '완료').length}/${t.subtasks.length} 완료)</h3>
+    <div class="panel" style="margin-bottom:16px"><table><thead><tr><th>#</th><th>세부 업무</th><th>마감</th><th>담당</th><th>진행률</th><th>상태</th></tr></thead><tbody>
+    ${t.subtasks.map((s, i) => `<tr><td>${i + 1}</td><td><b>${esc(s.title)}</b></td>
+      <td style="white-space:nowrap">${s.due ? esc(s.due.slice(5)) + ` <span class="dd ${s.status === '완료' ? 'fin' : s.dday < 0 ? 'over' : s.dday <= 3 ? 'soon' : 'ok'}">${s.status === '완료' ? '완료' : ddLabel(s.dday)}</span>` : '-'}</td>
+      <td>${s.who ? esc(s.who) : '<span class="sub">전체 공통</span>'}</td>
+      <td style="white-space:nowrap"><span class="bar"><i style="width:${s.progress}%"></i></span>${s.progress}%</td>
+      <td><span class="chip s-${esc(s.status)}">${esc(s.status)}</span></td></tr>`).join('')}
+    </tbody></table></div>` : ''}
     <h3 style="font-size:15px;margin:0 0 8px">👥 작업자별 현황</h3>
     <div class="panel" style="margin-bottom:16px"><table><thead><tr><th>작업자</th><th>진행률</th><th>상태</th><th>예상일</th><th>최근 보고</th><th></th></tr></thead><tbody>
     ${t.workers.map(w => `<tr data-w="${esc(w.id)}">

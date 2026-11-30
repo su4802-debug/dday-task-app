@@ -65,6 +65,11 @@ export async function run({ db, send, env, log = console.log, now = Date.now }) 
   while (now() - started < MAX_RUN_MS && sent + failed < MAX_PER_RUN) {
     const batch = await db.rpc('mailer_pending', { p_limit: 40 });
     if (!batch || !batch.length) break;
+    // 메일에 넣을 세부 업무 (기능이 없으면 무시)
+    try {
+      const ids = [...new Set(batch.map(q => q.task && q.task.id).filter(Boolean))];
+      if (ids.length) { const subs = await db.rpc('mailer_subtasks', { p_ids: ids }) || {}; batch.forEach(q => { if (q.task && subs[q.task.id]) q.task.subtasks = subs[q.task.id]; }); }
+    } catch (e) { /* 세부 업무 미설정 */ }
     for (const q of batch) {
       let m = { toName: '', title: '', kind: q.kind, mode: '자동' };
       try {
