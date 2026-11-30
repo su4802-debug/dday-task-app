@@ -68,7 +68,7 @@
     return {
       id: t.id, title: t.title, desc: t.description, due: t.due, expected: t.expected || '', progress: t.progress, status: t.status,
       doneDate: t.done_at || '', memo: t.memo || '', recurId: t.recur_id || '', isTest: t.is_test,
-      importance: t.importance == null ? 2 : t.importance, priority: t.priority == null ? null : t.priority, hasPrio: 'importance' in t,
+      category: t.category || '', importance: t.importance == null ? 2 : t.importance, priority: t.priority == null ? null : t.priority, hasPrio: 'importance' in t,
       created: DD.fmtTs(t.created_at).slice(0, 10), createdAt: DD.fmtTs(t.created_at), updated: DD.fmtTs(t.updated_at),
       lastReportAt: DD.fmtTs(t.last_report_at), lastReport: t.last_report || '',
       dday: dday, risk: !!(t.expected && t.due && t.expected > t.due),
@@ -184,8 +184,25 @@
     return true;
   }
 
+  /** 대분류 지정 (여러 업무) */
+  async function setCategory(ids, name, quiet) {
+    name = String(name || '').trim().slice(0, 60);
+    const r = await sb.from('tasks').update({ category: name }).in('id', ids);
+    if (r.error) {
+      if (/category|column/i.test(r.error.message)) { if (quiet && !name) return true; throw new Error('대분류 칸이 아직 없습니다. Supabase SQL Editor 에서 supabase/upgrade-category.sql 을 실행하세요.' + (quiet ? ' (업무 내용은 저장됨)' : '')); }
+      throw new Error(errMsg(r.error));
+    }
+    return true;
+  }
+
   const API = {
-    setPriority,
+    setPriority, setCategory,
+    renameCategory: async (from, to) => {
+      to = String(to || '').trim().slice(0, 60);
+      const r = await sb.from('tasks').update({ category: to }).eq('category', from);
+      if (r.error) throw new Error(errMsg(r.error));
+      return true;
+    },
     getPeople: async () => { await cfg(); return rpc('admin_people'); },
     sendPortalMail: id => rpc('admin_people_mail', { p_id: id }),
     reissuePortal: id => rpc('admin_people_reissue', { p_id: id }),
@@ -207,6 +224,7 @@
       if (recurId || d.recurId !== undefined) p.recurId = recurId;
       const id = await rpc('admin_save_task', { p });
       if (d.importance !== undefined) await setPriority(id, d.importance, d.priority);
+      if (d.category !== undefined) await setCategory([id], d.category, true);
       if (d.subtasks !== undefined && (d.subtasks.length || HAS_SUBS)) {
         const r = await sb.rpc('admin_save_subtasks', { p_task: id, p_subs: d.subtasks });
         if (r.error) throw new Error(/admin_save_subtasks|subtasks/i.test(r.error.message) && /function|schema|relation/i.test(r.error.message)

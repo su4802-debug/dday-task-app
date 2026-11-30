@@ -1,7 +1,7 @@
 -- =====================================================================
 --  ⭐ 한 번에 업데이트 (2026-11-27) — 이 파일 하나만 실행하면 됩니다
---  아래 6가지를 순서대로 적용합니다. 이미 적용된 부분은 건너뛰니 여러 번 실행해도 안전합니다.
---    1) 중요도·우선순위   2) 담당자 페이지 "내 업무"   3) 보고 사진 첨부   4) 사진 절약·자동 정리   5) 보고 수정   6) 세부 업무
+--  아래 7가지를 순서대로 적용합니다. 이미 적용된 부분은 건너뛰니 여러 번 실행해도 안전합니다.
+--    1) 중요도·우선순위   2) 담당자 페이지 "내 업무"   3) 보고 사진 첨부   4) 사진 절약·자동 정리   5) 보고 수정   6) 세부 업무   7) 대분류
 --  사용법: 이 내용 전체를 Supabase › SQL Editor 에 붙여 넣고 [Run]
 -- =====================================================================
 
@@ -768,5 +768,9 @@ revoke execute on function public.sync_task_subs(text), public.trg_subtasks_reca
 grant execute on function public.report_submit(text, int, text, date, text, text[], jsonb), public.report_load(text), public.portal_load(text) to anon, authenticated;
 grant execute on function public.admin_save_subtasks(text, jsonb), public.admin_complete(text, boolean, text) to authenticated;
 grant execute on function public.mailer_subtasks(text[]) to service_role;
+-- ######################## 7/7  upgrade-category.sql ########################
+alter table public.tasks add column if not exists category text not null default '';
+create index if not exists tasks_category_idx on public.tasks(category);
+
 notify pgrst, 'reload schema';
-select 'OK — 업데이트 모두 완료 (중요도·담당자 페이지·사진·사진 정리·보고 수정·세부 업무)' as result;
+select 'OK — 업데이트 모두 완료 (중요도·담당자 페이지·사진·사진 정리·보고 수정·세부 업무·대분류)' as result;

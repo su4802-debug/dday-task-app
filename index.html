@@ -201,6 +201,20 @@
   .g2 > *,.g-form > *{min-width:0}
   .tc-grid{display:grid;grid-template-columns:2fr 1fr;gap:10px}
   .pq{white-space:nowrap}
+  #tbody tr.grp-row td{background:#f3f6fc;border-top:2px solid #d6dff0;padding:9px 12px}
+  #tbody tr.grp-row.grp-none td{background:#f7f8fa;border-top-color:var(--line)}
+  #tbody tr.grp-row:hover td{background:#eef3fb}
+  .grp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .grp-tg{border:0;background:#fff;border:1px solid var(--line);border-radius:7px;width:28px;height:28px;cursor:pointer;font-size:11px;color:var(--sub)}
+  .grp-nm{font-weight:800;font-size:15px;letter-spacing:-.02em}
+  .grp-m{font-size:12.5px;color:var(--sub)}
+  .grp-p{display:inline-flex;align-items:center;gap:6px;font-size:13px}.grp-p .bar{width:90px}
+  #tbody tr.in-grp td:first-child{box-shadow:inset 3px 0 0 #c7d4fb}
+  .grp-sw{font-size:13px;color:var(--sub);white-space:nowrap}
+  .catpick{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+  .catpick .cp{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}
+  .catpick .cp:hover{background:#f6f8fc}.catpick .cp.done{opacity:.6}
+  .catpick .cp .dd{font-size:11px;padding:0 7px}
   .sedit .slist{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px}
   .srow{display:grid;grid-template-columns:22px 1fr 140px 130px 96px 30px;gap:6px;align-items:center}
   .sedit.nopg .srow{grid-template-columns:22px 1fr 140px 130px 34px}
@@ -320,6 +334,11 @@
     .srow .x{grid-column:3;grid-row:1}
     .srow [data-s=due],.srow [data-s=who],.srow [data-s=progress]{grid-column:2/4}
     .srow input,.srow select{font-size:15px;padding:9px 10px}
+    #tbody tr.grp-row{display:block;background:#eef3fb;border:1px solid #d6dff0;border-radius:14px;padding:10px 12px;margin:14px 0 8px}
+    #tbody tr.grp-row td{display:block;background:transparent;border:0;padding:0;text-align:left}
+    #tbody tr.in-grp{margin-left:8px;border-left:3px solid #c7d4fb}
+    #tbody tr.in-grp td:first-child{box-shadow:none}
+    .toolbar #btnCat{flex:1 1 auto}
     #rBody tr.rg{margin:0;border-radius:0;border-top:0}
     #rBody tr.rg-first{border-top:1px solid var(--line);border-radius:14px 14px 0 0;margin-top:10px}
     #rBody tr.rg-last{border-radius:0 0 14px 14px}
@@ -401,6 +420,8 @@
       <option value="progress">진행률 낮은순</option><option value="created">최근 등록순</option>
     </select>
     <span class="sp"></span><span class="count" id="count"></span>
+    <label class="switch grp-sw" title="같은 대분류 업무를 한 묶음으로 보기"><input type="checkbox" id="grpOn" checked> 대분류별 보기</label>
+    <button class="btn" id="btnCat">📁 대분류 묶기</button>
     <button class="btn primary" id="btnDashAdd">+ 업무 등록</button>
   </div>
   <div class="panel"><table class="wide">
@@ -611,6 +632,18 @@
 </section>
 
 <!-- ============ 발송 로그 ============ -->
+<datalist id="catList"></datalist>
+<dialog id="catDlg" class="md">
+  <div class="dh"><span>📁 대분류로 묶기</span><button class="btn sm" data-close>✕</button></div>
+  <div class="db">
+    <div class="f"><label>대분류 이름</label><input id="catName" list="catList" maxlength="60" placeholder="예: 신규 매장 오픈 프로젝트"></div>
+    <div class="hint" style="margin:-4px 0 8px">묶을 업무를 체크하세요. 이미 다른 대분류에 있는 업무를 체크하면 이 대분류로 옮겨집니다.</div>
+    <input type="search" id="catQ" placeholder="업무 검색" style="width:100%;margin-bottom:8px">
+    <div id="catList2" class="catpick"></div>
+  </div>
+  <div class="df"><span class="hint" id="catCnt"></span><span class="sp"></span><button class="btn" data-close>취소</button><button class="btn primary" id="catGo">묶기</button></div>
+</dialog>
+
 <section id="tab-people" hidden>
   <div class="card" style="margin-bottom:12px">
     <h3 style="margin:0 0 6px">👤 담당자 개인 페이지 ("내 업무")</h3>
@@ -649,6 +682,7 @@
       <div class="f full"><label>업무 내용</label><textarea name="desc"></textarea></div>
       <div class="f"><label>마감일 (D-day) <b>*</b></label><input name="due" type="date" required></div>
       <div class="f"><label>마감예상일 (작업자가 보고하면 가장 늦은 날짜로 자동 갱신)</label><input name="expected" type="date"></div>
+      <div class="f full"><label>📁 대분류 (선택 · 여러 업무를 하나의 큰 업무로 묶기)</label><input name="category" list="catList" maxlength="60" placeholder="예: 신규 매장 오픈 프로젝트 — 기존 이름을 고르거나 새로 입력"></div>
       <div class="f"><label>중요도</label><select name="importance"><option value="3">🔴 높음</option><option value="2" selected>🟡 보통</option><option value="1">⚪ 낮음</option></select></div>
       <div class="f"><label>우선순위 (1순위가 가장 먼저)</label><select name="priority"><option value="">미지정</option><option value="1">1순위</option><option value="2">2순위</option><option value="3">3순위</option><option value="4">4순위</option><option value="5">5순위</option></select></div>
       <div class="wedit" id="taskWorkers"></div>
@@ -992,7 +1026,7 @@ function renderTasks() {
   });
   $('#count').textContent = list.length + '건';
   $('#tbody').innerHTML = !list.length ? `<tr><td colspan="10" class="empty">${tasks.length ? '조건에 맞는 업무가 없습니다.' : '등록된 업무가 없습니다. [+ 업무 등록]으로 시작하세요.'}</td></tr>` :
-    list.map(t => {
+    groupRows(list, t => {
       const done = !isOpen(t), ago = daysAgo(t.lastReportAt);
       const hasMail = t.workers.some(w => w.email && w.status !== '완료');
       return `<tr class="${done ? 'is-done' : ''} ${done ? '' : 'imp-row-' + t.importance}" data-id="${esc(t.id)}">
@@ -1008,8 +1042,79 @@ function renderTasks() {
       <td>${t.lastReportAt ? `<div class="sub ${ago >= 7 && !done ? 'wa-t' : ''}">${esc(t.lastReportAt.slice(5))}${ago !== null ? ` (${ago ? ago + '일 전' : '오늘'})` : ''}</div><div class="clip">${esc(t.lastReport)}</div>` : '<span class="sub">보고 없음</span>'}</td>
       <td><span class="chip s-${esc(t.status)}">${esc(t.status)}</span></td>
       <td class="act"><button class="btn sm kakao" data-act="share">카톡</button><button class="btn sm" data-act="notify" ${done || !hasMail ? 'disabled' : ''} title="${hasMail ? '미완료 작업자에게 지금 메일' : '메일 받을 작업자 없음'}">메일</button><button class="btn sm" data-act="edit">수정</button><button class="btn sm" data-act="rsv" ${done || !hasMail ? 'disabled' : ''}>예약</button>${t.id === 'TEST' ? '<button class="btn sm danger" data-act="reset">초기화</button>' : '<button class="btn sm danger" data-act="del">삭제</button>'}</td></tr>`;
-    }).join('');
+    });
 }
+/* ---------- 대분류 묶음 ---------- */
+let FOLD = {};
+try { FOLD = JSON.parse(localStorage.getItem('dday-fold') || '{}'); } catch (e) {}
+try { $('#grpOn').checked = localStorage.getItem('dday-grp') !== 'N'; } catch (e) {}
+const cats = () => [...new Set(tasks.map(t => t.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+function fillCatList() { $('#catList').innerHTML = cats().map(c => `<option value="${esc(c)}">`).join(''); }
+function groupRows(list, row) {
+  if (!$('#grpOn').checked || !list.some(t => t.category)) return list.map(row).join('');
+  const g = {}; list.forEach(t => (g[t.category] = g[t.category] || []).push(t));
+  const key = c => { const o = g[c].filter(isOpen); return c === '' ? 1e9 : o.length ? Math.min(...o.map(t => t.dday ?? 1e5)) : 1e8; };
+  return Object.keys(g).sort((a, b) => key(a) - key(b) || a.localeCompare(b, 'ko')).map(c => {
+    const ts = g[c], all = tasks.filter(t => t.category === c), open = all.filter(isOpen);
+    const avg = all.length ? Math.round(all.reduce((s, t) => s + t.progress, 0) / all.length) : 0;
+    const near = open.filter(t => t.dday !== null).sort((a, b) => a.dday - b.dday)[0];
+    const folded = !!FOLD[c];
+    const head = `<tr class="grp-row ${c ? '' : 'grp-none'}" data-cat="${esc(c)}"><td colspan="10"><div class="grp">
+      <button class="grp-tg" data-gact="fold" title="${folded ? '펼치기' : '접기'}">${folded ? '▶' : '▼'}</button>
+      <span class="grp-nm">${c ? '📁 ' + esc(c) : '미분류'}</span>
+      <span class="grp-m">업무 <b>${all.length}</b> · 진행 중 <b>${open.length}</b>${ts.length !== all.length ? ` · 표시 ${ts.length}` : ''}</span>
+      ${c ? `<span class="grp-p"><span class="bar"><i class="${open.length ? '' : 'ok'}" style="width:${avg}%"></i></span><b>${avg}%</b></span>` : ''}
+      ${near ? `<span class="grp-m">가장 가까운 마감 <span class="dd ${ddClass(near)}">${ddLabel(near.dday)}</span> ${esc(near.title)}</span>` : (c && !open.length ? '<span class="chip s-완료">모두 완료</span>' : '')}
+      <span class="sp"></span>
+      ${c ? `<button class="btn sm" data-gact="add">+ 업무 넣기</button><button class="btn sm" data-gact="rename">이름 바꾸기</button><button class="btn sm danger" data-gact="ungroup">묶음 풀기</button>` : ''}
+    </div></td></tr>`;
+    return head + (folded ? '' : ts.map(t => row(t).replace('<tr class="', '<tr class="in-grp ')).join(''));
+  }).join('');
+}
+$('#grpOn').addEventListener('change', () => { try { localStorage.setItem('dday-grp', $('#grpOn').checked ? 'Y' : 'N'); } catch (e) {} renderTasks(); });
+$('#tbody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-gact]'); if (!b) return;
+  e.stopPropagation();
+  const c = b.closest('tr').dataset.cat, act = b.dataset.gact;
+  if (act === 'fold') { FOLD[c] = !FOLD[c]; try { localStorage.setItem('dday-fold', JSON.stringify(FOLD)); } catch (_) {} renderTasks(); }
+  else if (act === 'add') openCat(c);
+  else if (act === 'rename') {
+    const to = prompt(`'${c}' 대분류의 새 이름`, c); if (!to || to.trim() === c) return;
+    await call('renameCategory', c, to.trim()); if (FOLD[c]) { FOLD[to.trim()] = true; delete FOLD[c]; }
+    toast('대분류 이름을 바꿨습니다.'); loadTasks();
+  } else if (act === 'ungroup') {
+    if (!confirm(`'${c}' 묶음을 풀까요?\n업무는 그대로 남고 대분류만 지워집니다.`)) return;
+    await call('renameCategory', c, ''); toast('묶음을 풀었습니다.'); loadTasks();
+  }
+}, true);
+/* 여러 업무를 대분류로 묶기 */
+function openCat(name) {
+  fillCatList(); $('#catName').value = name || ''; $('#catQ').value = '';
+  drawCat(); $('#catDlg').showModal(); (name ? $('#catQ') : $('#catName')).focus();
+}
+function drawCat() {
+  const q = $('#catQ').value.trim().toLowerCase(), name = $('#catName').value.trim();
+  const picked = new Set($$('#catList2 input:checked').map(x => x.value));
+  const ts = tasks.filter(t => !q || (t.title + ' ' + t.category).toLowerCase().includes(q))
+    .sort((a, b) => (isOpen(a) ? 0 : 1) - (isOpen(b) ? 0 : 1) || (a.dday ?? 1e5) - (b.dday ?? 1e5));
+  $('#catList2').innerHTML = ts.map(t => `<label class="cp ${isOpen(t) ? '' : 'done'}"><input type="checkbox" value="${esc(t.id)}" ${picked.has(t.id) || (name && t.category === name && !$('#catList2').dataset.touched) ? 'checked' : ''}>
+    <span class="dd ${ddClass(t)}">${isOpen(t) ? ddLabel(t.dday) : '완료'}</span><b>${esc(t.title)}</b>${t.category ? `<span class="chip">📁 ${esc(t.category)}</span>` : ''}</label>`).join('') || '<div class="hint">업무가 없습니다.</div>';
+  $('#catCnt').textContent = $$('#catList2 input:checked').length + '건 선택';
+}
+$('#btnCat').onclick = () => { delete $('#catList2').dataset.touched; openCat(''); };
+$('#catQ').addEventListener('input', drawCat);
+$('#catName').addEventListener('input', () => { delete $('#catList2').dataset.touched; drawCat(); });
+$('#catList2').addEventListener('change', () => { $('#catList2').dataset.touched = '1'; $('#catCnt').textContent = $$('#catList2 input:checked').length + '건 선택'; });
+$('#catGo').onclick = async () => {
+  const name = $('#catName').value.trim(), ids = $$('#catList2 input:checked').map(x => x.value);
+  if (!name) { toast('대분류 이름을 입력하세요.', true); $('#catName').focus(); return; }
+  if (!ids.length) { toast('묶을 업무를 하나 이상 체크하세요.', true); return; }
+  const old = tasks.filter(t => t.category === name && !ids.includes(t.id)).map(t => t.id);
+  await call('setCategory', ids, name);
+  if (old.length && $('#catList2').dataset.touched) await call('setCategory', old, '');      // 체크를 푼 업무는 묶음에서 뺌
+  $('#catDlg').close(); FOLD[name] = false; $('#grpOn').checked = true;
+  toast(`'${name}' 대분류로 ${ids.length}건을 묶었습니다.`); loadTasks();
+};
 const IMP = { 3: '🔴 높음', 2: '🟡 보통', 1: '⚪ 낮음' };
 $('#tbody').addEventListener('change', async e => {
   const sel = e.target.closest('.qsel'); if (!sel) return;
@@ -1072,6 +1177,7 @@ function openTask(t) {
   $('#taskDlgTitle').textContent = t ? '업무 수정' : '업무 등록';
   const v = t || {};
   ['id','recurId','title','desc','due','expected','memo'].forEach(k => taskForm.elements[k].value = v[k] ?? '');
+  taskForm.elements.category.value = v.category || ''; fillCatList();
   taskForm.elements.importance.value = String(v.importance ?? 2); taskForm.elements.priority.value = v.priority == null ? '' : String(v.priority);
   renderWorkerEditor($('#taskWorkers'), t ? t.workers : [], true);
   renderSubEditor($('#taskSubs'), t ? (t.subtasks || []) : [], !!t);
@@ -1097,7 +1203,7 @@ taskForm.onsubmit = async e => {
   const f = taskForm.elements;
   const d = { id: f.id.value, recurId: f.recurId.value, title: f.title.value.trim(), desc: f.desc.value, due: f.due.value,
     expected: f.expected.value, memo: f.memo.value, workers: readWorkers($('#taskWorkers')),
-    importance: f.importance.value, priority: f.priority.value, subtasks: readSubs($('#taskSubs')),
+    category: f.category.value.trim(), importance: f.importance.value, priority: f.priority.value, subtasks: readSubs($('#taskSubs')),
     makeRecurring: f.makeRecurring.checked ? 'Y' : 'N', cycle: f.cycle.value, dueRule: f.dueRule.value,
     notifyNow: f.notifyNow.checked ? 'Y' : 'N' };
   if (!d.workers.length) return toast('작업자를 한 명 이상 입력하세요.', true);
@@ -1120,6 +1226,7 @@ async function openDetail(t) {
   $('#dtTitle').textContent = t.title;
   const reps = await call('getReports', { taskId: t.id, limit: 60 });
   $('#dtBody').innerHTML = `<div class="kv">
+      ${t.category ? `<b>대분류</b><span>📁 ${esc(t.category)}</span>` : ''}
       <b>마감일</b><span>${esc(t.due)} <span class="dd ${ddClass(t)}">${isOpen(t) ? ddLabel(t.dday) : '완료'}</span></span>
       <b>마감예상일</b><span>${esc(t.expected || '-')} ${t.risk && isOpen(t) ? '<span class="warn">▲지연위험</span>' : ''}</span>
       <b>전체 진행률</b><span><span class="bar"><i style="width:${t.progress}%"></i></span>${t.progress}% · ${esc(t.status)} · 완료 ${t.workers.filter(w => w.status === '완료').length}/${t.workers.length}명</span>
@@ -1986,6 +2093,8 @@ const Demo = (() => {
     runDaily: () => ({ targets:5, sent:3, manual:2 }),
     runReservations: () => ({ processed:0 }),
     getSettings: () => ({ ...cfg }),
+    setCategory: (ids, n) => { T.filter(t => ids.includes(t.id)).forEach(t => t.category = n); return true; },
+    renameCategory: (a, b) => { T.filter(t => t.category === a).forEach(t => t.category = b); return true; },
     setPriority: (id, i, p) => { const t = T.find(x => x.id === id); if (t) { t.importance = Number(i); t.priority = p === '' || p == null ? null : Number(p); } return true; },
     getPeople: () => [{ id:'U1', name:'홍길동', email:'hong@company.com', phone:'010-1234-5678', token:'demo', open:2, soon:1, over:0, total:3, lastSeen:'2026-11-26 09:12' },
       { id:'U2', name:'김철수', email:'', phone:'010-9876-5432', token:'demo2', open:1, soon:0, over:1, total:1, lastSeen:'' }],

@@ -1607,3 +1607,9 @@ revoke execute on function public.sync_task_subs(text), public.trg_subtasks_reca
 grant execute on function public.report_submit(text, int, text, date, text, text[], jsonb), public.report_load(text), public.portal_load(text) to anon, authenticated;
 grant execute on function public.admin_save_subtasks(text, jsonb), public.admin_complete(text, boolean, text) to authenticated;
 grant execute on function public.mailer_subtasks(text[]) to service_role;
+
+-- ---------------------------------------------------------------------
+-- 15. 대분류
+-- ---------------------------------------------------------------------
+alter table public.tasks add column if not exists category text not null default '';
+create index if not exists tasks_category_idx on public.tasks(category);
