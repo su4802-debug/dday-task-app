@@ -197,6 +197,13 @@
 
   const API = {
     setPriority, setCategory,
+    /** 체크리스트(세부 업무) 저장 — subs = [{id, title, due, worker(이름), progress}] */
+    saveSubs: async (id, subs) => {
+      const r = await sb.rpc('admin_save_subtasks', { p_task: id, p_subs: subs });
+      if (r.error) throw new Error(/admin_save_subtasks|subtasks/i.test(r.error.message) && /function|schema|relation/i.test(r.error.message)
+        ? '체크리스트 기능이 아직 설정되지 않았습니다. Supabase SQL Editor 에서 supabase/upgrade-all.sql 을 실행하세요.' : errMsg(r.error));
+      return true;
+    },
     renameCategory: async (from, to) => {
       to = String(to || '').trim().slice(0, 60);
       const r = await sb.from('tasks').update({ category: to }).eq('category', from);
@@ -228,7 +235,7 @@
       if (d.subtasks !== undefined && (d.subtasks.length || HAS_SUBS)) {
         const r = await sb.rpc('admin_save_subtasks', { p_task: id, p_subs: d.subtasks });
         if (r.error) throw new Error(/admin_save_subtasks|subtasks/i.test(r.error.message) && /function|schema|relation/i.test(r.error.message)
-          ? '세부 업무 기능이 아직 설정되지 않았습니다. Supabase SQL Editor 에서 supabase/upgrade-subtasks.sql 을 실행하세요. (업무 내용은 저장됨)' : errMsg(r.error));
+          ? '체크리스트 기능이 아직 설정되지 않았습니다. Supabase SQL Editor 에서 supabase/upgrade-all.sql 을 실행하세요. (업무 내용은 저장됨)' : errMsg(r.error));
       }
       if (created) {
         const tp = await q(sb.from('templates').select('publish_count').eq('id', recurId).single());

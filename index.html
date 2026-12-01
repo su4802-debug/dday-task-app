@@ -238,12 +238,24 @@
     #catList2{max-height:none}
   }
   .sedit .slist{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px}
-  .srow{display:grid;grid-template-columns:22px 1fr 140px 130px 96px 30px;gap:6px;align-items:center}
-  .sedit.nopg .srow{grid-template-columns:22px 1fr 140px 130px 34px}
+  .sedit .slist{gap:4px}
+  .srow{display:grid;grid-template-columns:30px 20px 1fr auto 26px 26px 30px;gap:6px;align-items:center;border-radius:8px;padding:2px 4px}
+  .srow.on{background:#ecfdf3}
+  .srow.on [data-s=title]{text-decoration:line-through;color:#667085;background:#f6fef9}
+  .srow .sck{display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .srow .sck input{width:20px;height:20px;margin:0;accent-color:#16a34a;cursor:pointer}
   .srow .sn{font-size:12px;color:var(--sub);text-align:center;font-weight:700}
-  .srow input,.srow select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;min-width:0;background:#fff}
-  .srow select[hidden]{display:none}
+  .srow input[data-s=title]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;min-width:0;background:#fff}
+  .srow .swho{font-size:11.5px;color:var(--sub);background:#f2f4f7;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .srow .mv{border:0;background:transparent;color:#98a2b3;cursor:pointer;font-size:10px;height:30px;border-radius:6px}
+  .srow .mv:hover{background:#f2f4f7;color:#344054}
   .srow .x{border:0;background:#f2f4f7;border-radius:8px;height:32px;cursor:pointer}
+  .sedit .sfoot{display:flex;align-items:center;gap:10px;padding:0 10px 10px}
+  .sedit .sempty{padding:0 12px 10px}
+  .sedit .scnt{font-size:12.5px;color:#067647;white-space:nowrap}
+  #taskWorkers.autopg .pgc,#taskWorkers.autopg [data-k=status],#taskWorkers.autopg [data-k=progress]{display:none}
+  #taskWorkers.autopg .whead,#taskWorkers.autopg .wrow{grid-template-columns:28px 1.1fr 1.1fr 1.6fr 30px}
+  #taskWorkers.autopg .wh .hint::after{content:' · 진행률은 체크리스트로 자동 계산'}
   .subsum{margin-top:5px;font-size:12px;color:var(--sub)}
   .subsum .dd{font-size:11px;padding:0 6px}
   .qsel{border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:12.5px;background:#fff;cursor:pointer;font-family:inherit}
@@ -253,6 +265,44 @@
   .qsel.imp-2{background:#fffaeb;border-color:#fedf89;color:#93370d}
   .qsel.imp-1{background:#f9fafb;color:#667085}
   #tbody tr.imp-row-3 td:first-child{box-shadow:inset 3px 0 0 #f04438}
+  /* 업무 현황 (간결한 표) */
+  table.dash{width:100%}
+  table.dash th{font-size:12.5px}
+  #tbody tr.trow{cursor:pointer}
+  #tbody tr.trow td{padding:13px 14px;vertical-align:middle}
+  @media (hover:hover){#tbody tr.trow:hover td{background:#f6f9ff}}
+  #tbody tr.trow:focus{outline:2px solid #c7d4fb;outline-offset:-2px}
+  #tbody .c-title .ttl{font-weight:700;font-size:14.5px;color:var(--text)}
+  #tbody .c-title .chip{font-size:11px;padding:1px 6px;vertical-align:1px}
+  .chip.test{background:#fef3c7;color:#92400e}
+  .chkmini{display:inline-block;font-size:11.5px;font-weight:700;color:#475467;background:#f2f4f7;border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+  .chkmini.all{background:#dcfae6;color:#067647}
+  #tbody .c-who{font-size:13.5px;color:#344054}
+  #tbody .c-who .wdone{color:#98a2b3}
+  .impb{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .impb.imp-3{background:#fef3f2;color:#b42318}.impb.imp-2{background:#fffaeb;color:#93370d}.impb.imp-1{background:#f2f4f7;color:#667085}
+  .prb{display:inline-block;font-size:11px;color:var(--sub);margin-left:5px;white-space:nowrap}
+  #tbody .c-due{white-space:nowrap}
+  #tbody .c-due .dd{min-width:58px;text-align:center}
+  #tbody .c-due .dt{font-size:12.5px;color:var(--sub);margin-left:6px}
+  #tbody .c-st .stw{white-space:nowrap;display:flex;align-items:center;gap:8px}
+  #tbody .c-st .chip{min-width:46px;text-align:center}
+  #tbody .c-st .bar{width:70px;flex:none}
+  #tbody .c-st .pct{font-size:13px;min-width:34px}
+  #tbody .c-st .warn{margin:0;font-size:11.5px}
+  tr.is-done .ttl{color:#667085!important}
+  .grp-menu{border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:12.5px;padding:4px 6px;cursor:pointer;color:#344054}
+  .kv .qsel{display:inline-block;width:auto;margin:0 6px 0 0}
+  .rtxtc{min-width:300px}
+  .rtxt{white-space:pre-wrap!important;word-break:break-word;line-height:1.6}
+  .cklist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+  .cklist .ck{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #eef1f6;cursor:pointer;font-size:14px}
+  .cklist .ck:last-child{border-bottom:0}
+  .cklist .ck:hover{background:#f6f9ff}
+  .cklist .ck input{width:19px;height:19px;margin:0;accent-color:#16a34a;flex:none}
+  .cklist .ck .ckt{flex:1}
+  .cklist .ck.on{background:#f6fef9}.cklist .ck.on .ckt{text-decoration:line-through;color:#667085}
+  .cklist .swho{font-size:11.5px;color:var(--sub);background:#f2f4f7;border-radius:6px;padding:2px 7px}
   #rBody td.rg-key{vertical-align:top;background:#fbfcfe;border-right:1px solid var(--line2)}
   #rBody tr.rg-alt td.rg-key{background:#f6f8fc}
   #rBody tr.rg-first td{border-top:2px solid var(--line)}
@@ -309,16 +359,18 @@
     table.rt td.act .btn{margin:0}
     tr.is-done{opacity:.75}
 
-    /* 업무 현황: D-day · 업무명 · 완료체크를 카드 머리줄로 */
-    #tbody tr{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;align-items:start}
-    #tbody td{grid-column:1/-1}
-    #tbody td:nth-child(1){grid-column:3;grid-row:1;padding:2px 0 0} #tbody td:nth-child(1)::before{display:none}
-    #tbody td:nth-child(2){grid-column:1;grid-row:1;padding:0} #tbody td:nth-child(2)::before{display:none}
-    #tbody td:nth-child(3){grid-column:2;grid-row:1;padding:1px 0 8px;font-size:15px} #tbody td:nth-child(3)::before{display:none}
+    /* 업무 현황 카드: 1줄 업무명 · 2줄 담당자/중요도 · 3줄 마감/상태 */
+    #tbody tr.trow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:12px 14px;margin-bottom:8px}
+    #tbody tr.trow td{padding:0;min-height:0}
+    #tbody tr.trow td::before{display:none}
+    #tbody td.c-title{grid-column:1/-1;font-size:15.5px}
+    #tbody td.c-who{grid-column:1;font-size:13px}
+    #tbody td.c-imp{grid-column:2;grid-row:2;text-align:right}
+    #tbody td.c-due{grid-column:1}
+    #tbody td.c-st{grid-column:2;grid-row:3}
+    #tbody td.c-st .stw{justify-content:flex-end}
+    #tbody td.c-st .bar{width:60px}
     #tbody td[colspan]{grid-column:1/-1!important;grid-row:auto!important}
-    #tbody .chk{width:22px;height:22px}
-    #tbody td.pq{display:flex;gap:6px;padding-left:82px}
-    #tbody td.pq .qsel{display:inline-block;width:auto;flex:1;margin:0;min-height:34px}
     #tbody tr.imp-row-3{border-left:4px solid #f04438}
     #tbody tr.imp-row-3 td:first-child{box-shadow:none}
 
@@ -351,11 +403,11 @@
     .toolbar select{flex:1 1 30%}
     .toolbar #btnDashAdd{flex:1 1 100%;order:-1}
     .tc-grid{grid-template-columns:1fr}
-    .sedit.nopg .srow,.srow{grid-template-columns:22px 1fr 36px;row-gap:6px;padding:8px 0;border-bottom:1px dashed var(--line)}
-    .srow [data-s=title]{grid-column:2/3}
-    .srow .x{grid-column:3;grid-row:1}
-    .srow [data-s=due],.srow [data-s=who],.srow [data-s=progress]{grid-column:2/4}
-    .srow input,.srow select{font-size:15px;padding:9px 10px}
+    .srow{grid-template-columns:32px 1fr 24px 24px 32px;gap:4px;padding:3px 0}
+    .srow .sn,.srow > span:empty{display:none}
+    .srow .swho{grid-column:2;grid-row:2;justify-self:start}
+    .srow input[data-s=title]{font-size:15px;padding:9px 10px}
+    .sedit .wh .hint{flex-basis:100%;order:3}
     #tbody tr.grp-row{display:block;background:#eef3fb;border:1px solid #d6dff0;border-radius:14px;padding:10px 12px;margin:14px 0 8px}
     #tbody tr.grp-row td{display:block;background:transparent;border:0;padding:0;text-align:left}
     #tbody tr.in-grp{margin-left:8px;border-left:3px solid #c7d4fb}
@@ -446,11 +498,10 @@
     <button class="btn" id="btnCat">📁 대분류 묶기</button>
     <button class="btn primary" id="btnDashAdd">+ 업무 등록</button>
   </div>
-  <div class="panel"><table class="wide">
-    <thead><tr><th style="width:42px">완료</th><th>D-day</th><th>업무</th><th style="width:118px">중요도 · 순위</th><th>작업자 (진행률)</th><th>마감 / 예상</th>
-      <th>전체</th><th>최근 보고</th><th>상태</th><th>관리</th></tr></thead>
+  <div class="panel"><table class="dash">
+    <thead><tr><th>업무명</th><th style="width:22%">담당자</th><th style="width:96px">중요도</th><th style="width:150px">마감일</th><th style="width:210px">현재 상태</th></tr></thead>
     <tbody id="tbody"></tbody></table></div>
-  <div class="hint" style="margin-top:8px">작업자 칩: <span class="wk"><b>이름</b><span class="pct">60%</span></span> 진행 중 · <span class="wk done"><b>이름</b>✓</span> 완료 · <span class="wk nomail"><b>이름</b></span> 점선 = 이메일 없음(카톡으로 안내)</div>
+  <div class="hint" style="margin-top:8px">업무를 누르면 상세(체크리스트·작업자별 현황·보고 기록)와 카톡·메일·수정·완료 메뉴가 열립니다.</div>
 </section>
 
 <!-- ============ 반복업무 ============ -->
@@ -753,8 +804,9 @@
 <dialog id="detailDlg" class="lg">
   <div class="dh"><span id="dtTitle"></span><span class="sp"></span><button type="button" class="btn sm" data-close>✕</button></div>
   <div class="db one" id="dtBody"></div>
-  <div class="df"><span class="hint sp" id="dtHint"></span>
-    <button class="btn kakao" id="dtShare">카톡 안내문</button><button class="btn" id="dtEdit">수정</button><button class="btn" data-close>닫기</button></div>
+  <div class="df" id="dtActs"><span class="hint sp" id="dtHint"></span>
+    <button class="btn danger" data-dact="del" id="dtDel">삭제</button><button class="btn" data-dact="rsv" id="dtRsv">예약 메일</button><button class="btn" data-dact="notify" id="dtMail">지금 메일</button>
+    <button class="btn" data-dact="done" id="dtDone">전원 완료</button><button class="btn kakao" id="dtShare">카톡 안내문</button><button class="btn primary" id="dtEdit">수정</button></div>
 </dialog>
 
 <!-- 카톡 안내문 -->
@@ -897,7 +949,7 @@ function renderWorkerEditor(box, list, withProgress) {
   const cls = withProgress ? '' : 'nopg';
   box.innerHTML = `<div class="wh"><b>👥 작업자</b><span class="hint">공동 작업이면 여러 명 추가 — 각자 본인 링크로 결과를 입력합니다</span><span class="sp"></span>
       <button type="button" class="btn sm primary" data-wadd>+ 작업자 추가</button></div>
-    <div class="whead ${cls}"><span></span><span>이름 *</span><span>전화번호</span><span>이메일 (없으면 카톡 안내)</span>${withProgress ? '<span>상태</span><span>진행률</span>' : ''}<span></span></div>
+    <div class="whead ${cls}"><span></span><span>이름 *</span><span>전화번호</span><span>이메일 (없으면 카톡 안내)</span>${withProgress ? '<span class="pgc">상태</span><span class="pgc">진행률</span>' : ''}<span></span></div>
     <div data-wlist></div>`;
   const wl = box.querySelector('[data-wlist]');
   (list && list.length ? list : [{}]).forEach(w => addWorkerRow(box, w));
@@ -949,34 +1001,66 @@ function subWho(sel, cur) {
     (v && !names.includes(v) ? `<option value="${esc(v)}">${esc(v)} (작업자 목록에 없음)</option>` : '');
   sel.value = v || '';
 }
-function subRow(s, withPg) {
+/* ---------- 체크리스트 편집기 (세부 업무 = 체크 항목, 진행률 = 체크한 비율) ---------- */
+function subRow(s) {
   const d = document.createElement('div'); d.className = 'srow'; if (s.id) d.dataset.id = s.id;
-  d.innerHTML = `<span class="sn"></span><input data-s="title" placeholder="세부 업무명 (예: 자료 수집)" value="${esc(s.title || '')}">
-    <input data-s="due" type="date" value="${esc(s.due || '')}" title="세부 마감일">
-    <select data-s="who" title="담당"></select>
-    <select data-s="progress" title="진행률" ${withPg ? '' : 'hidden'}>${[...new Set([0, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100, Number(s.progress || 0)])].sort((a, b) => a - b).map(p => `<option value="${p}" ${Number(s.progress || 0) === p ? 'selected' : ''}>${p === 100 ? '✓ 완료' : p + '%'}</option>`).join('')}</select>
+  d.dataset.pg = Number(s.progress || 0); d.dataset.due = s.due || ''; d.dataset.who = s.who || '';
+  d.innerHTML = `<label class="sck" title="완료 체크"><input type="checkbox" data-s="done" ${Number(s.progress) === 100 ? 'checked' : ''}></label>
+    <span class="sn"></span><input data-s="title" placeholder="항목 입력 후 Enter (예: 4대보험 정리)" value="${esc(s.title || '')}">
+    ${s.who ? `<span class="swho" title="이 항목 담당">${esc(s.who)}</span>` : '<span></span>'}
+    <button type="button" class="mv" data-mv="-1" title="위로">▲</button><button type="button" class="mv" data-mv="1" title="아래로">▼</button>
     <button type="button" class="x" title="빼기">✕</button>`;
-  subWho(d.querySelector('[data-s=who]'), s.who || '');
   return d;
 }
-function numberSubs(box) { [...box.querySelectorAll('.srow .sn')].forEach((x, i) => x.textContent = i + 1); box.querySelector('.sempty').hidden = !!box.querySelector('.srow'); }
-function renderSubEditor(box, subs, withPg) {
-  box.innerHTML = `<div class="wh"><b>📋 세부 업무</b><span class="hint">업무를 나눠 각각 마감일·담당·진행률을 관리 (선택 · 넣으면 업무 진행률 = 세부 업무 평균)</span><button type="button" class="btn sm" data-sadd>+ 세부 업무 추가</button></div>
-    <div class="slist"></div><div class="sempty hint" style="padding:6px 2px">세부 업무 없음 — 작업자가 업무 전체 진행률을 직접 보고합니다.</div>`;
+function numberSubs(box) {
+  const rows = [...box.querySelectorAll('.srow')];
+  rows.forEach((r, i) => { r.querySelector('.sn').textContent = i + 1; r.classList.toggle('on', r.querySelector('[data-s=done]').checked); });
+  box.querySelector('.sempty').hidden = !!rows.length;
+  const n = rows.filter(r => r.querySelector('[data-s=title]').value.trim()).length, dn = rows.filter(r => r.querySelector('[data-s=done]').checked && r.querySelector('[data-s=title]').value.trim()).length;
+  box.querySelector('.scnt').innerHTML = n ? `${dn}/${n} 완료 · 진행률 <b>${Math.round(dn / n * 100)}%</b>` : '';
+  syncChkMode();
+}
+function renderSubEditor(box, subs) {
+  box.innerHTML = `<div class="wh"><b>☑ 체크리스트</b><span class="hint">할 일을 항목으로 나눠 적으면 체크한 만큼 진행률이 자동 계산됩니다 (선택)</span><span class="sp"></span><span class="scnt"></span></div>
+    <div class="slist"></div>
+    <div class="sfoot"><button type="button" class="btn sm" data-sadd>+ 항목 추가</button><span class="hint">여러 줄을 붙여넣으면 줄마다 항목이 됩니다</span></div>
+    <div class="sempty hint">항목이 없으면 작업자가 진행률을 직접 보고합니다.</div>`;
   const list = box.querySelector('.slist');
-  box.dataset.pg = withPg ? '1' : ''; box.classList.toggle('nopg', !withPg);
-  subs.forEach(s => list.appendChild(subRow(s, withPg)));
+  subs.forEach(s => list.appendChild(subRow(s)));
   numberSubs(box);
-  box.querySelector('[data-sadd]').onclick = () => {
-    const r = subRow({}, box.dataset.pg === '1'); list.appendChild(r); numberSubs(box); r.querySelector('[data-s=title]').focus();
+  const add = (after, title) => { const r = subRow({ title: title || '' }); after ? after.after(r) : list.appendChild(r); numberSubs(box); return r; };
+  box.querySelector('[data-sadd]').onclick = () => add().querySelector('[data-s=title]').focus();
+  box.onclick = e => {
+    const x = e.target.closest('.srow .x'); if (x) { x.closest('.srow').remove(); numberSubs(box); return; }
+    const m = e.target.closest('.srow .mv'); if (m) { const r = m.closest('.srow'); if (m.dataset.mv === '-1' && r.previousElementSibling) r.previousElementSibling.before(r); else if (m.dataset.mv === '1' && r.nextElementSibling) r.nextElementSibling.after(r); numberSubs(box); }
   };
-  box.onclick = e => { const x = e.target.closest('.srow .x'); if (x) { x.closest('.srow').remove(); numberSubs(box); } };
+  box.onchange = box.oninput = e => { if (e.target.closest('.srow')) numberSubs(box); };
+  box.onkeydown = e => {
+    if (e.key !== 'Enter' || !e.target.matches('[data-s=title]') || e.isComposing) return;
+    e.preventDefault(); add(e.target.closest('.srow')).querySelector('[data-s=title]').focus();
+  };
+  box.onpaste = e => {
+    if (!e.target.matches('[data-s=title]')) return;
+    const txt = (e.clipboardData || window.clipboardData).getData('text');
+    const ls = txt.split(/\r?\n/).map(x => x.replace(/^\s*(?:[-•·☐☑✔✓□■]|\d{1,2}[.)])\s*/, '').trim()).filter(Boolean);
+    if (ls.length < 2) return;
+    e.preventDefault();
+    let row = e.target.closest('.srow');
+    if (!e.target.value.trim()) { e.target.value = ls.shift(); }
+    ls.forEach(l => { row = add(row, l); });
+  };
 }
 function readSubs(box) {
   return [...box.querySelectorAll('.srow')].map(r => {
-    const g = k => r.querySelector(`[data-s=${k}]`).value.trim();
-    return { id: r.dataset.id || '', title: g('title'), due: g('due'), worker: g('who'), progress: box.dataset.pg === '1' ? g('progress') : '' };
+    const title = r.querySelector('[data-s=title]').value.trim(), on = r.querySelector('[data-s=done]').checked, pg = Number(r.dataset.pg || 0);
+    return { id: r.dataset.id || '', title, due: r.dataset.due || '', worker: r.dataset.who || '', progress: on ? 100 : pg === 100 ? 0 : pg };
   }).filter(s => s.title);
+}
+/** 체크리스트가 있으면 작업자 진행률은 자동 → 작업자 칸의 상태·진행률 입력을 숨김 */
+function syncChkMode() {
+  const box = $('#taskWorkers'); if (!box || !box.dataset.pg) return;
+  const has = [...$$('#taskSubs .srow [data-s=title]')].some(x => x.value.trim());
+  box.classList.toggle('autopg', has);
 }
 // 작업자 이름이 바뀌면 세부 업무 담당 목록도 갱신
 document.addEventListener('input', e => { if (e.target.closest('#taskWorkers')) $$('#taskSubs [data-s=who]').forEach(sel => subWho(sel)); });
@@ -985,8 +1069,7 @@ document.addEventListener('click', e => { if (e.target.closest('#taskWorkers .x,
 function subSummary(t) {
   const ss = t.subtasks || []; if (!ss.length) return '';
   const done = ss.filter(s => s.status === '완료').length;
-  const next = ss.filter(s => s.status !== '완료' && s.dday !== null).sort((a, b) => a.dday - b.dday)[0];
-  return `<div class="subsum">📋 세부 <b>${done}/${ss.length}</b> 완료${next ? ` · 다음 <b>${esc(next.title)}</b> <span class="dd ${next.dday < 0 ? 'over' : next.dday <= 3 ? 'soon' : 'ok'}">${ddLabel(next.dday)}</span>` : ''}</div>`;
+  return `<div class="subsum">☑ 체크리스트 <b>${done}/${ss.length}</b> 완료</div>`;
 }
 let KNOWN = {};   // 이름 → {phone, email} (작업자 이름 자동완성)
 
@@ -1052,23 +1135,16 @@ function renderTasks() {
     return v(a) - v(b);
   });
   $('#count').textContent = list.length + '건';
-  $('#tbody').innerHTML = !list.length ? `<tr><td colspan="10" class="empty">${tasks.length ? '조건에 맞는 업무가 없습니다.' : '등록된 업무가 없습니다. [+ 업무 등록]으로 시작하세요.'}</td></tr>` :
+  $('#tbody').innerHTML = !list.length ? `<tr><td colspan="5" class="empty">${tasks.length ? '조건에 맞는 업무가 없습니다.' : '등록된 업무가 없습니다. [+ 업무 등록]으로 시작하세요.'}</td></tr>` :
     groupRows(list, t => {
-      const done = !isOpen(t), ago = daysAgo(t.lastReportAt);
-      const hasMail = t.workers.some(w => w.email && w.status !== '완료');
-      return `<tr class="${done ? 'is-done' : ''} ${done ? '' : 'imp-row-' + t.importance}" data-id="${esc(t.id)}">
-      <td><input type="checkbox" class="chk" data-act="done" ${done ? 'checked' : ''} title="전원 완료 처리"></td>
-      <td><span class="dd ${ddClass(t)}">${done ? '완료' : ddLabel(t.dday)}</span></td>
-      <td><span class="ttl" data-act="detail">${esc(t.title)}</span> ${t.recurId ? '<span class="chip rep">반복</span>' : ''}${t.id === 'TEST' ? '<span class="chip" style="background:#fef3c7;color:#92400e">🧪 테스트 · 자동알림 제외</span>' : ''}
-        ${t.desc ? `<div class="sub clip">${esc(t.desc)}</div>` : ''}${subSummary(t)}</td>
-      <td class="pq"><select class="qsel imp imp-${t.importance}" data-q="importance" title="중요도">${[3, 2, 1].map(n => `<option value="${n}" ${t.importance === n ? 'selected' : ''}>${IMP[n]}</option>`).join('')}</select>
-        <select class="qsel prio" data-q="priority" title="우선순위"><option value="">순위 -</option>${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${t.priority === n ? 'selected' : ''}>${n}순위</option>`).join('')}</select></td>
-      <td style="max-width:300px">${t.workers.map(wkChip).join('')}${t.workers.length > 1 ? `<div class="sub">완료 ${t.workers.filter(w => w.status === '완료').length}/${t.workers.length}명</div>` : ''}</td>
-      <td>${esc(t.due)}<div class="sub">예상 ${esc(t.expected || '-')}${t.risk && !done ? '<span class="warn">▲지연위험</span>' : ''}</div></td>
-      <td style="white-space:nowrap"><span class="bar"><i class="${done ? 'ok' : ''}" style="width:${t.progress}%"></i></span>${t.progress}%</td>
-      <td>${t.lastReportAt ? `<div class="sub ${ago >= 7 && !done ? 'wa-t' : ''}">${esc(t.lastReportAt.slice(5))}${ago !== null ? ` (${ago ? ago + '일 전' : '오늘'})` : ''}</div><div class="clip">${esc(t.lastReport)}</div>` : '<span class="sub">보고 없음</span>'}</td>
-      <td><span class="chip s-${esc(t.status)}">${esc(t.status)}</span></td>
-      <td class="act"><button class="btn sm kakao" data-act="share">카톡</button><button class="btn sm" data-act="notify" ${done || !hasMail ? 'disabled' : ''} title="${hasMail ? '미완료 작업자에게 지금 메일' : '메일 받을 작업자 없음'}">메일</button><button class="btn sm" data-act="edit">수정</button><button class="btn sm" data-act="rsv" ${done || !hasMail ? 'disabled' : ''}>예약</button>${t.id === 'TEST' ? '<button class="btn sm danger" data-act="reset">초기화</button>' : '<button class="btn sm danger" data-act="del">삭제</button>'}</td></tr>`;
+      const done = !isOpen(t), ss = t.subtasks || [], sd = ss.filter(x => x.status === '완료').length;
+      const ws = t.workers, who = ws.slice(0, 3).map(w => `<span class="${w.status === '완료' ? 'wdone' : ''}">${esc(w.name)}${w.status === '완료' ? '✓' : ''}</span>`).join(', ') + (ws.length > 3 ? ` 외 ${ws.length - 3}명` : '');
+      return `<tr class="trow ${done ? 'is-done' : ''} ${done ? '' : 'imp-row-' + t.importance}" data-id="${esc(t.id)}" data-act="detail" tabindex="0">
+      <td class="c-title"><span class="ttl">${esc(t.title)}</span>${t.recurId ? ' <span class="chip rep">반복</span>' : ''}${t.id === 'TEST' ? ' <span class="chip test">🧪 테스트</span>' : ''}${ss.length ? ` <span class="chkmini ${sd === ss.length ? 'all' : ''}" title="체크리스트 ${sd}/${ss.length} 완료">☑ ${sd}/${ss.length}</span>` : ''}</td>
+      <td class="c-who">${who}</td>
+      <td class="c-imp"><span class="impb imp-${t.importance}">${IMP[t.importance]}</span>${t.priority ? `<span class="prb">${t.priority}순위</span>` : ''}</td>
+      <td class="c-due"><span class="dd ${ddClass(t)}">${done ? '완료' : ddLabel(t.dday)}</span><span class="dt">${esc(String(t.due || '-').slice(2).replace(/-/g, '.'))}</span></td>
+      <td class="c-st"><div class="stw"><span class="chip s-${esc(t.status)}">${esc(t.status)}</span><span class="bar"><i class="${done ? 'ok' : ''}" style="width:${t.progress}%"></i></span><b class="pct">${t.progress}%</b>${t.risk && !done ? '<span class="warn" title="마감예상일이 마감일보다 늦음">▲지연</span>' : ''}</div></td></tr>`;
     });
 }
 /* ---------- 대분류 묶음 ---------- */
@@ -1086,23 +1162,22 @@ function groupRows(list, row) {
     const avg = all.length ? Math.round(all.reduce((s, t) => s + t.progress, 0) / all.length) : 0;
     const near = open.filter(t => t.dday !== null).sort((a, b) => a.dday - b.dday)[0];
     const folded = !!FOLD[c];
-    const head = `<tr class="grp-row ${c ? '' : 'grp-none'}" data-cat="${esc(c)}"><td colspan="10"><div class="grp">
+    const head = `<tr class="grp-row ${c ? '' : 'grp-none'}" data-cat="${esc(c)}"><td colspan="5"><div class="grp">
       <button class="grp-tg" data-gact="fold" title="${folded ? '펼치기' : '접기'}">${folded ? '▶' : '▼'}</button>
       <span class="grp-nm">${c ? '📁 ' + esc(c) : '미분류'}</span>
-      <span class="grp-m">업무 <b>${all.length}</b> · 진행 중 <b>${open.length}</b>${ts.length !== all.length ? ` · 표시 ${ts.length}` : ''}</span>
+      <span class="grp-m">${open.length ? `진행 중 <b>${open.length}</b> / ${all.length}건` : `${all.length}건`}</span>
       ${c ? `<span class="grp-p"><span class="bar"><i class="${open.length ? '' : 'ok'}" style="width:${avg}%"></i></span><b>${avg}%</b></span>` : ''}
-      ${near ? `<span class="grp-m">가장 가까운 마감 <span class="dd ${ddClass(near)}">${ddLabel(near.dday)}</span> ${esc(near.title)}</span>` : (c && !open.length ? '<span class="chip s-완료">모두 완료</span>' : '')}
+      ${near ? `<span class="dd ${ddClass(near)}" title="가장 가까운 마감: ${esc(near.title)}">${ddLabel(near.dday)}</span>` : (c && !open.length ? '<span class="chip s-완료">모두 완료</span>' : '')}
       <span class="sp"></span>
-      ${c ? `<button class="btn sm" data-gact="add">+ 업무 넣기</button><button class="btn sm" data-gact="rename">이름 바꾸기</button><button class="btn sm danger" data-gact="ungroup">묶음 풀기</button>` : ''}
+      ${c ? `<select class="grp-menu" title="대분류 관리"><option value="">⋯ 관리</option><option value="add">+ 업무 넣기</option><option value="rename">이름 바꾸기</option><option value="ungroup">묶음 풀기</option></select>` : ''}
     </div></td></tr>`;
     return head + (folded ? '' : ts.map(t => row(t).replace('<tr class="', '<tr class="in-grp ')).join(''));
   }).join('');
 }
 $('#grpOn').addEventListener('change', () => { try { localStorage.setItem('dday-grp', $('#grpOn').checked ? 'Y' : 'N'); } catch (e) {} renderTasks(); });
-$('#tbody').addEventListener('click', async e => {
-  const b = e.target.closest('[data-gact]'); if (!b) return;
-  e.stopPropagation();
-  const c = b.closest('tr').dataset.cat, act = b.dataset.gact;
+$('#tbody').addEventListener('click', e => { if (e.target.closest('.grp-row')) e.stopPropagation(); if (e.target.closest('.grp-menu')) return; const b = e.target.closest('[data-gact]'); if (b) grpAct(b.closest('tr').dataset.cat, b.dataset.gact); }, true);
+$('#tbody').addEventListener('change', e => { const m = e.target.closest('.grp-menu'); if (!m) return; e.stopPropagation(); const v = m.value; m.value = ''; if (v) grpAct(m.closest('tr').dataset.cat, v); }, true);
+async function grpAct(c, act) {
   if (act === 'fold') { FOLD[c] = !FOLD[c]; try { localStorage.setItem('dday-fold', JSON.stringify(FOLD)); } catch (_) {} renderTasks(); }
   else if (act === 'add') openCat(c);
   else if (act === 'rename') {
@@ -1113,7 +1188,7 @@ $('#tbody').addEventListener('click', async e => {
     if (!confirm(`'${c}' 묶음을 풀까요?\n업무는 그대로 남고 대분류만 지워집니다.`)) return;
     await call('renameCategory', c, ''); toast('묶음을 풀었습니다.'); loadTasks();
   }
-}, true);
+}
 /* 여러 업무를 대분류로 묶기 */
 function openCat(name) {
   fillCatList(); $('#catName').value = name || ''; $('#catQ').value = '';
@@ -1155,16 +1230,27 @@ $('#catGo').onclick = async () => {
   toast(`'${name}' 대분류로 ${ids.length}건을 묶었습니다.`); loadTasks();
 };
 const IMP = { 3: '🔴 높음', 2: '🟡 보통', 1: '⚪ 낮음' };
-$('#tbody').addEventListener('change', async e => {
-  const sel = e.target.closest('.qsel'); if (!sel) return;
-  const id = sel.closest('tr').dataset.id, t = tasks.find(x => x.id === id); if (!t) return;
+$('#dtBody').addEventListener('change', async e => {
+  const sel = e.target.closest('.qsel'); if (!sel || !detailTask) return;
+  const id = detailTask.id, t = tasks.find(x => x.id === id); if (!t) return;
   const prev = { importance: t.importance, priority: t.priority };
   if (sel.dataset.q === 'importance') t.importance = Number(sel.value); else t.priority = sel.value === '' ? null : Number(sel.value);
   try { await call('setPriority', id, t.importance, t.priority); toast(`'${t.title}' ${sel.dataset.q === 'importance' ? '중요도 ' + IMP[t.importance] : '우선순위 ' + (t.priority ? t.priority + '순위' : '미지정')}`); }
   catch (err) { Object.assign(t, prev); }
+  sel.className = sel.dataset.q === 'importance' ? 'qsel imp imp-' + t.importance : sel.className;
   renderTasks();
 });
-$('#tbody').addEventListener('click', e => { if (e.target.closest('.qsel')) e.stopPropagation(); }, true);
+/* 상세 창에서 체크리스트 바로 체크 */
+$('#dtBody').addEventListener('change', async e => {
+  const ck = e.target.closest('#dtChk input'); if (!ck || !detailTask) return;
+  const t = detailTask, sid = ck.closest('.ck').dataset.sid;
+  ck.closest('.ck').classList.toggle('on', ck.checked);
+  $$('#dtChk input').forEach(x => (x.disabled = true));
+  const subs = t.subtasks.map(s => ({ id: s.id, title: s.title, due: s.due || '', worker: s.who || '',
+    progress: s.id === sid ? (ck.checked ? 100 : (s.progress === 100 ? 0 : s.progress)) : s.progress }));
+  try { await call('saveSubs', t.id, subs); } catch (_) {}
+  await loadTasks(); const nt = tasks.find(x => x.id === t.id); if (nt) openDetail(nt);
+});
 $('#stats').onclick = e => { const s = e.target.closest('.stat'); if (s) { filter = s.dataset.f; renderTasks(); } };
 ['#q', '#ownerSel', '#sortSel', '#ddDate'].forEach(s => $(s).addEventListener('input', renderTasks));
 /* D-day 거르기 */
@@ -1184,15 +1270,19 @@ $('#ddSel').addEventListener('input', () => {
   renderTasks();
 });
 $('#btnDashAdd').onclick = () => openTask();
-$('#tbody').addEventListener('click', async e => {
+$('#tbody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.trow')) { const t = tasks.find(x => x.id === e.target.dataset.id); if (t) openDetail(t); } });
+$('#tbody').addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
-  const id = el.closest('tr').dataset.id, t = tasks.find(x => x.id === id), act = el.dataset.act;
-  if (act === 'done') {
-    const on = el.checked;
-    if (on && !confirm(`"${t.title}"를 작업자 전원 완료로 처리할까요?\n자동 알림이 모두 중지됩니다.`)) { el.checked = false; return; }
+  const t = tasks.find(x => x.id === el.closest('tr').dataset.id); if (t) taskAct(el.dataset.act, t);
+});
+async function taskAct(act, t) {
+  const id = t.id;
+  if (act === 'done' || act === 'undone') {
+    const on = act === 'done';
+    if (on && !confirm(`"${t.title}"를 작업자 전원 완료로 처리할까요?\n자동 알림이 모두 중지됩니다.`)) return;
     try { await call('completeTask', id, on); toast(on ? '전원 완료 처리했습니다.' : '완료를 해제했습니다.'); } catch (_) {}
-    loadTasks();
-  } else if (act === 'edit') openTask(t);
+    await loadTasks(); const nt = tasks.find(x => x.id === id); if (nt && $('#detailDlg').open) openDetail(nt);
+  } else if (act === 'edit') { $('#detailDlg').close(); openTask(t); }
   else if (act === 'detail') openDetail(t);
   else if (act === 'notify') {
     const tg = t.workers.filter(w => w.email && w.status !== '완료');
@@ -1200,13 +1290,13 @@ $('#tbody').addEventListener('click', async e => {
     const res = await call('sendNow', id);
     toast(res.map(r => `${r.name} ${r.ok ? '발송 요청' : '실패'}`).join(' · ') + ' — 1~15분 안에 도착합니다', res.some(r => !r.ok));
   } else if (act === 'share') openShare(id);
-  else if (act === 'rsv') { go('rsv'); setTimeout(() => rsvPrefill(id), 300); }
-  else if (act === 'reset') resetTestTask();
+  else if (act === 'rsv') { $('#detailDlg').close(); go('rsv'); setTimeout(() => rsvPrefill(id), 300); }
+  else if (act === 'reset') { $('#detailDlg').close(); resetTestTask(); }
   else if (act === 'del') {
     if (!confirm(`"${t.title}" 업무를 삭제할까요?\n작업자 ${t.workers.length}명의 보고 링크도 모두 사라집니다. 되돌릴 수 없습니다.`)) return;
-    await call('deleteTask', id); toast('삭제했습니다.'); loadTasks();
+    await call('deleteTask', id); $('#detailDlg').close(); toast('삭제했습니다.'); loadTasks();
   }
-});
+}
 
 /* 업무 등록/수정 */
 const taskDlg = $('#taskDlg'), taskForm = $('#taskForm');
@@ -1219,7 +1309,7 @@ function openTask(t) {
   taskForm.elements.category.value = v.category || ''; fillCatList();
   taskForm.elements.importance.value = String(v.importance ?? 2); taskForm.elements.priority.value = v.priority == null ? '' : String(v.priority);
   renderWorkerEditor($('#taskWorkers'), t ? t.workers : [], true);
-  renderSubEditor($('#taskSubs'), t ? (t.subtasks || []) : [], !!t);
+  renderSubEditor($('#taskSubs'), t ? (t.subtasks || []) : []);
   $('#recurOpts').hidden = true;
   $('#recurChk').hidden = !!(t && t.recurId);
   $('#recurLinked').hidden = !(t && t.recurId);
@@ -1268,18 +1358,15 @@ async function openDetail(t) {
       ${t.category ? `<b>대분류</b><span>📁 ${esc(t.category)}</span>` : ''}
       <b>마감일</b><span>${esc(t.due)} <span class="dd ${ddClass(t)}">${isOpen(t) ? ddLabel(t.dday) : '완료'}</span></span>
       <b>마감예상일</b><span>${esc(t.expected || '-')} ${t.risk && isOpen(t) ? '<span class="warn">▲지연위험</span>' : ''}</span>
-      <b>전체 진행률</b><span><span class="bar"><i style="width:${t.progress}%"></i></span>${t.progress}% · ${esc(t.status)} · 완료 ${t.workers.filter(w => w.status === '완료').length}/${t.workers.length}명</span>
+      <b>진행률</b><span><span class="bar"><i style="width:${t.progress}%"></i></span><b>${t.progress}%</b> · ${esc(t.status)}${t.workers.length > 1 ? ` · 완료 ${t.workers.filter(w => w.status === '완료').length}/${t.workers.length}명` : ''}</span>
+      <b>중요도</b><span class="pq"><select class="qsel imp imp-${t.importance}" data-q="importance">${[3, 2, 1].map(n => `<option value="${n}" ${t.importance === n ? 'selected' : ''}>${IMP[n]}</option>`).join('')}</select>
+        <select class="qsel prio" data-q="priority"><option value="">우선순위 -</option>${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${t.priority === n ? 'selected' : ''}>${n}순위</option>`).join('')}</select></span>
       ${t.desc ? `<b>업무 내용</b><span style="white-space:pre-wrap">${esc(t.desc)}</span>` : ''}
       ${t.memo ? `<b>메모</b><span>${esc(t.memo)}</span>` : ''}
     </div>
-    ${(t.subtasks || []).length ? `<h3 style="font-size:15px;margin:0 0 8px">📋 세부 업무 (${t.subtasks.filter(s => s.status === '완료').length}/${t.subtasks.length} 완료)</h3>
-    <div class="panel" style="margin-bottom:16px"><table><thead><tr><th>#</th><th>세부 업무</th><th>마감</th><th>담당</th><th>진행률</th><th>상태</th></tr></thead><tbody>
-    ${t.subtasks.map((s, i) => `<tr><td>${i + 1}</td><td><b>${esc(s.title)}</b></td>
-      <td style="white-space:nowrap">${s.due ? esc(s.due.slice(5)) + ` <span class="dd ${s.status === '완료' ? 'fin' : s.dday < 0 ? 'over' : s.dday <= 3 ? 'soon' : 'ok'}">${s.status === '완료' ? '완료' : ddLabel(s.dday)}</span>` : '-'}</td>
-      <td>${s.who ? esc(s.who) : '<span class="sub">전체 공통</span>'}</td>
-      <td style="white-space:nowrap"><span class="bar"><i style="width:${s.progress}%"></i></span>${s.progress}%</td>
-      <td><span class="chip s-${esc(s.status)}">${esc(s.status)}</span></td></tr>`).join('')}
-    </tbody></table></div>` : ''}
+    ${(t.subtasks || []).length ? `<h3 style="font-size:15px;margin:0 0 8px">☑ 체크리스트 <span class="sub" style="font-weight:500">${t.subtasks.filter(s => s.status === '완료').length}/${t.subtasks.length} 완료 · 눌러서 체크</span></h3>
+    <div class="cklist" id="dtChk">${t.subtasks.map(s => `<label class="ck ${s.status === '완료' ? 'on' : ''}" data-sid="${esc(s.id)}"><input type="checkbox" ${s.status === '완료' ? 'checked' : ''}>
+      <span class="ckt">${esc(s.title)}</span>${s.who ? `<span class="swho">${esc(s.who)}</span>` : ''}${s.status !== '완료' && s.progress > 0 ? `<span class="sub">${s.progress}%</span>` : ''}</label>`).join('')}</div>` : ''}
     <h3 style="font-size:15px;margin:0 0 8px">👥 작업자별 현황</h3>
     <div class="panel" style="margin-bottom:16px"><table><thead><tr><th>작업자</th><th>진행률</th><th>상태</th><th>예상일</th><th>최근 보고</th><th></th></tr></thead><tbody>
     ${t.workers.map(w => `<tr data-w="${esc(w.id)}">
@@ -1287,13 +1374,17 @@ async function openDetail(t) {
       <td style="white-space:nowrap"><span class="bar"><i class="${w.status === '완료' ? 'ok' : ''}" style="width:${w.progress}%"></i></span>${w.progress}%</td>
       <td><span class="chip s-${esc(w.status)}">${esc(w.status)}</span></td>
       <td>${esc(w.expected || '-')}</td>
-      <td>${w.lastReportAt ? `<div class="sub">${esc(w.lastReportAt)}</div><div class="clip">${esc(w.lastReport)}</div>` : '<span class="sub">보고 없음</span>'}</td>
+      <td>${w.lastReportAt ? `<div class="sub">${esc(w.lastReportAt)}</div><div class="rtxt">${esc(DD.lines(w.lastReport))}</div>` : '<span class="sub">보고 없음</span>'}</td>
       <td class="act"><button class="btn sm kakao" data-wact="share">카톡</button><button class="btn sm" data-wact="mail" ${w.email && w.status !== '완료' ? '' : 'disabled'}>메일</button>
         <button class="btn sm" data-wact="${w.status === '완료' ? 'undo' : 'done'}">${w.status === '완료' ? '완료 해제' : '완료'}</button></td></tr>`).join('')}
     </tbody></table></div>
     <h3 style="font-size:15px;margin:0 0 10px">📋 진행 보고 기록</h3>
     ${DD.reportLog(reps, { multi: t.workers.length > 1, fold: 20 })}`;
   $('#dtHint').textContent = t.updated ? '최종 수정 ' + t.updated : '';
+  const done = !isOpen(t), hasMail = t.workers.some(w => w.email && w.status !== '완료');
+  $('#dtDone').dataset.dact = done ? 'undone' : 'done'; $('#dtDone').textContent = done ? '완료 해제' : '✓ 전원 완료';
+  $('#dtMail').disabled = $('#dtRsv').disabled = done || !hasMail; $('#dtMail').title = hasMail ? '미완료 작업자에게 지금 알림 메일' : '메일 받을 작업자 없음';
+  $('#dtDel').dataset.dact = t.id === 'TEST' ? 'reset' : 'del'; $('#dtDel').textContent = t.id === 'TEST' ? '초기화' : '삭제';
   if (!$('#detailDlg').open) $('#detailDlg').showModal();
 }
 $('#dtBody').addEventListener('click', async e => {
@@ -1312,7 +1403,8 @@ $('#dtBody').addEventListener('click', async e => {
   const nt = tasks.find(x => x.id === detailTask.id); if (nt) openDetail(nt);
 });
 $('#dtShare').onclick = () => openShare(detailTask.id);
-$('#dtEdit').onclick = () => { $('#detailDlg').close(); openTask(detailTask); };
+$('#dtEdit').onclick = () => taskAct('edit', detailTask);
+$('#dtActs').addEventListener('click', e => { const b = e.target.closest('[data-dact]'); if (b && !b.disabled) taskAct(b.dataset.dact, detailTask); });
 
 /* ================= 보고현황 (개인별) ================= */
 function statusRows() {
@@ -1619,7 +1711,7 @@ function renderReports() {
       `<td style="white-space:nowrap">${r.prevProgress}% → <b>${r.progress}%</b>${d > 0 ? ` <span class="up">▲${d}</span>` : d < 0 ? ` <span class="dn">▼${-d}</span>` : ''}</td>
       <td><span class="chip s-${esc(r.status)}">${esc(r.status)}</span></td>
       <td style="white-space:nowrap">${esc(r.expected || '-')}</td><td style="white-space:nowrap">${esc(r.at)}${r.editedAt ? `<div class="sub" title="${esc(r.editedAt)} 수정">✏️ 수정됨</div>` : ''}</td>
-      <td style="white-space:pre-wrap;min-width:300px">${esc(r.content)}${DD.photoThumbs(r.photos, null, 52, r.photosDeleted)}</td></tr>`;
+      <td class="rtxtc"><div class="rtxt">${esc(DD.lines(r.content))}</div>${DD.photoThumbs(r.photos, null, 52, r.photosDeleted)}</td></tr>`;
   }).join('')).join('')
     : '<tr><td colspan="7" class="empty">보고 내역이 없습니다. 작업자가 메일·카톡으로 받은 링크에서 보고하면 여기에 쌓입니다.</td></tr>';
 }

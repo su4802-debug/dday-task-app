@@ -138,7 +138,7 @@ function card(t) {
     <h3>${esc(t.title)}</h3>${t.desc ? `<div class="desc">${esc(t.desc)}</div>` : ''}
     <div class="grid"><div><b>마감일</b><span>${short(t.due)}</span></div><div><b>내 마감예상일</b><span>${short(t.expected)}</span></div></div>
     <div class="prog"><span class="bar"><i class="${t.status === '완료' ? 'ok' : ''}" style="width:${t.progress}%"></i></span><span class="p">${t.progress}%</span><span class="st s-${esc(t.status)}">${esc(t.status)}</span></div>
-    ${t.subTotal ? `<div class="team">📋 내 세부 업무 <b>${t.subDone}/${t.subTotal}</b> 완료${t.nextSub ? ` · 다음 <b>${esc(t.nextSub.title)}</b> ${DD.ddLabel(t.nextSub.dday)}` : ''}</div>` : ''}
+    ${t.subTotal ? `<div class="team">☑ 체크리스트 <b>${t.subDone}/${t.subTotal}</b> 완료${t.nextSub ? ` · 다음 할 일 <b>${esc(t.nextSub.title)}</b>` : ''}</div>` : ''}
     ${t.others ? `<div class="team">함께하는 작업자: ${esc(t.others)} · 전체 ${t.teamProgress}%</div>` : ''}
     ${t.lastReportAt ? `<div class="last"><div class="w">최근 내 보고 · ${esc(t.lastReportAt.slice(2).replace(/-/g, '.'))}</div><div class="c">${esc(t.lastReport)}</div></div>` : ''}
     <a class="go ${t.done ? 'sec' : ''}" href="${link}">${t.done ? '보고 기록 보기' : '📝 진행 보고하기'} →</a>

@@ -9,6 +9,15 @@
   const ddLabel = d => d === null || d === undefined || d === '' ? '-' : d > 0 ? 'D-' + d : d === 0 ? 'D-DAY' : 'D+' + (-d);
   const kindLabel = d => d > 0 ? '마감 ' + d + '일 전' : d === 0 ? '오늘 마감' : '마감 ' + (-d) + '일 경과';
   const KIND_REQUEST = '업무 요청';
+  /** 보고 글 줄바꿈 정리: "1. … 2. … 3. …" 처럼 한 줄로 이어 쓴 번호 목록을 번호마다 줄을 바꿔 보여 줌 */
+  function lines(s) {
+    let t = String(s == null ? '' : s).replace(/\r\n?/g, '\n');
+    const nums = (t.match(/(?:^|\s)(\d{1,2})[.)](?=\s)/g) || []).map(x => parseInt(x.trim(), 10));
+    if (nums.indexOf(1) >= 0 && nums.indexOf(2) >= 0) t = t.replace(/[ \t]+(?=\d{1,2}[.)][ \t])/g, '\n');
+    if ((t.match(/[①-⑳]/g) || []).length >= 2) t = t.replace(/[ \t]+(?=[①-⑳])/g, '\n');
+    if ((t.match(/(?:^|\s)[-•·▶▷○●□■]\s/g) || []).length >= 2) t = t.replace(/[ \t]+(?=[-•▶▷○●□■][ \t])/g, '\n');
+    return t;
+  }
 
   /** 한국 시간 기준 오늘 yyyy-MM-dd */
   function todayKst(now) {
@@ -81,9 +90,9 @@
     const url = v['보고링크'];
     let html = mailHtml(body, null, url, '진행 현황 보고하기');
     const ss = (t.subtasks || []).filter(x => !x.who || x.who === (w && w.name));
-    if (ss.length) html = html.replace(/<\/div>$/, '<p style="margin:16px 0 6px;font-size:13px;color:#666">📋 내 세부 업무</p><table style="border-collapse:collapse;font-size:13px">' +
-      ss.map(x => '<tr><td style="padding:4px 10px 4px 0">' + (x.status === '완료' ? '✅' : '⬜') + ' ' + esc(x.title) + '</td><td style="padding:4px 10px 4px 0;color:#666">' +
-        (x.due ? x.due + ' (' + ddLabel(x.dday) + ')' : '') + '</td><td style="padding:4px 0"><b>' + x.progress + '%</b></td></tr>').join('') + '</table></div>');
+    if (ss.length) html = html.replace(/<\/div>$/, '<p style="margin:16px 0 6px;font-size:13px;color:#666">📋 체크리스트 (' + ss.filter(x => x.status === '완료').length + '/' + ss.length + ' 완료)</p><table style="border-collapse:collapse;font-size:13px">' +
+      ss.map(x => '<tr><td style="padding:4px 10px 4px 0">' + (x.status === '완료' ? '✅' : '⬜') + ' ' + esc(x.title) + '</td><td style="padding:4px 0;color:#666">' +
+        (x.status !== '완료' && x.due ? x.due + ' (' + ddLabel(x.dday) + ')' : '') + '</td></tr>').join('') + '</table></div>');
     return { subject: subject, body: body, url: url, html: html };
   }
 
@@ -113,7 +122,7 @@
     const doneCnt = ws.filter(x => x.status === '완료').length;
     return {
       subject: '[진행보고] ' + t.title + ' — ' + w.name + ' (' + p.progress + '%' + (p.status === '완료' ? ' 완료' : '') + ')',
-      html: mailHtml(p.content, [
+      html: mailHtml(lines(p.content), [
         ['업무', t.title], ['보고자', w.name], ['내 진행률', p.prev + '% → ' + p.progress + '%'], ['상태', p.status],
         ['전체 진행률', t.progress + '% (완료 ' + doneCnt + '/' + ws.length + '명)'],
         ['마감일', t.due + ' (' + ddLabel(t.dday) + ')'], ['마감예상일', p.expected || w.expected || '미입력']
@@ -352,7 +361,7 @@
         (r.expected ? '<span>예상 ' + esc(String(r.expected).slice(2).replace(/-/g, '.')) + '</span>' : '') +
         (r.editedAt ? '<span class="edited" title="' + esc(r.editedAt) + ' 수정">수정됨</span>' : '') +
         (opts.editable && r.mine && r.id ? '<button type="button" class="rl-edit" data-edit="' + esc(r.id) + '">✏️ 수정</button>' : '') + '</div>' +
-        '<div class="txt">' + esc(r.content) + '</div>' + (r.subs && r.subs.length ? '<div style="margin-top:6px;font-size:12.5px;color:#475467">📋 ' + r.subs.map(x => esc(x.title) + ' ' + x.prev + '→<b>' + x.progress + '%</b>').join(' · ') + '</div>' : '') + photoThumbs(r.photos, opts.supa, 0, r.photosDeleted) + '</td></tr>';
+        '<div class="txt">' + esc(lines(r.content)) + '</div>' + (r.subs && r.subs.length ? '<div style="margin-top:6px;font-size:12.5px;color:#475467">📋 ' + r.subs.map(x => (x.progress === 100 ? '☑ ' : x.prev === 100 ? '☐ ' : '') + esc(x.title) + (x.progress === 100 ? ' <b>완료</b>' : x.prev === 100 ? ' 완료 취소' : ' ' + x.prev + '→<b>' + x.progress + '%</b>')).join(' · ') + '</div>' : '') + photoThumbs(r.photos, opts.supa, 0, r.photosDeleted) + '</td></tr>';
     }).join('');
     const bar = '<div class="rlog-bar"><span class="cnt">총 <b>' + list.length + '</b>건 · 최신순</span>' +
       (opts.multi && mineCnt ? '<span style="flex:1"></span><button type="button" class="on" onclick="var w=this.closest(\'.rlog-wrap\');w.classList.remove(\'only-mine\');this.className=\'on\';this.nextSibling.className=\'\'">전체</button><button type="button" onclick="var w=this.closest(\'.rlog-wrap\');w.classList.add(\'only-mine\');this.className=\'on\';this.previousSibling.className=\'\'">내 보고 (' + mineCnt + ')</button>' : '') + '</div>';
@@ -362,7 +371,7 @@
   }
 
   root.DD = {
-    esc, ddLabel, kindLabel, KIND_REQUEST, todayKst, nowKst, diffDays, addDays, fmtTs, kstInputToIso, isoToKstInput,
+    esc, lines, ddLabel, kindLabel, KIND_REQUEST, todayKst, nowKst, diffDays, addDays, fmtTs, kstInputToIso, isoToKstInput,
     cleanBase, reportUrl, portalUrl, photoUrl, photoThumbs, portalMail, kakaoPortal, fastMailState, kakaoTemplates, shortTs, reportLog, vars, fill, mailHtml, buildMsg, shareText, reportAdminMail, completeAdminMail, digestMail, renderQueued
   };
 })(typeof window !== 'undefined' ? window : globalThis);

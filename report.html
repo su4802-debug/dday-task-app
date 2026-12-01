@@ -97,6 +97,18 @@
   .who{font-size:12px;color:var(--sub)}
   .st2{display:flex;align-items:center;gap:8px;margin-top:6px}.st2 .bar{flex:1}.st2 .p{font-weight:700;font-size:13px;min-width:38px;text-align:right}
   .subin{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+  .ckl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px;background:#fff}
+  .ckr{position:relative;display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #eef1f6;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ckr:last-child{border-bottom:0}
+  .ckr input{position:absolute;opacity:0;pointer-events:none}
+  .ckr .box{flex:none;width:24px;height:24px;border:2px solid #c3cad6;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;background:#fff}
+  .ckr.on .box{background:#16a34a;border-color:#16a34a}
+  .ckr.on .box::after{content:'✓'}
+  div.ckr.on .box::after{content:''}
+  .ckr .ckt{flex:1;line-height:1.4}
+  .ckr.on .ckt{text-decoration:line-through;color:var(--sub)}
+  .ckr.on{background:#f6fef9}
+  .ckr .who{font-size:12px}
   .sitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfe}
   .sq{display:flex;gap:5px;margin-top:8px;align-items:center;flex-wrap:wrap}
   .sq button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px;cursor:pointer}
@@ -302,9 +314,8 @@ function render(d) {
   const subs = d.subtasks || [], mySubs = subs.filter(s => s.mine);
   const sdd = s => s.status === '완료' ? '<span class="dd fin">완료</span>' : s.dday === null || s.dday === undefined ? '' : `<span class="dd ${s.dday < 0 ? 'over' : s.dday <= 3 ? 'soon' : ''}">${ddLabel(s.dday)}</span>`;
   if (subs.length && (meDone || !mySubs.length || subs.length > mySubs.length)) {
-    html += `<div class="card"><h2>📋 세부 업무 <span class="sub" style="font-weight:500;font-size:12.5px">${subs.filter(s => s.status === '완료').length}/${subs.length} 완료</span></h2>` +
-      subs.map(s => `<div class="sline"><div class="st1">${sdd(s)}<b>${esc(s.title)}</b><span class="who">${s.who ? esc(s.who) : '전체 공통'}${s.mine ? ' · 내 담당' : ''}</span></div>
-        <div class="st2"><span class="bar"><i class="${s.status === '완료' ? 'ok' : ''}" style="width:${s.progress}%"></i></span><span class="p">${s.progress}%</span>${s.due ? `<span class="who">마감 ${esc(s.due.slice(5))}</span>` : ''}</div></div>`).join('') + `</div>`;
+    html += `<div class="card"><h2>☑ 체크리스트 <span class="sub" style="font-weight:500;font-size:12.5px">${subs.filter(s => s.status === '완료').length}/${subs.length} 완료</span></h2><div class="ckl">` +
+      subs.map(s => `<div class="ckr ${s.status === '완료' ? 'on' : ''}"><span class="box">${s.status === '완료' ? '✓' : ''}</span><span class="ckt">${esc(s.title)}</span>${s.who ? `<span class="who">${esc(s.who)}</span>` : ''}</div>`).join('') + `</div></div>`;
   }
   if (meDone) {
     html += `<div class="card msg"><div class="big">✅</div><b>내 작업을 완료 보고했습니다.</b><div class="hint">완료일 ${esc(me.doneDate || '')}${multi && t.status !== '완료' ? ' · 다른 작업자가 마치면 업무가 완료됩니다.' : ''}</div></div>`;
@@ -312,11 +323,9 @@ function render(d) {
     const st = me.status === '보류' ? '보류' : '진행중';
     html += `<form class="card" id="f" autocomplete="off">
       <h2>✏️ 내 진행 상황 입력</h2>
-      ${mySubs.length ? `<label class="l">📋 내 세부 업무 진행률 <span class="sub" style="font-weight:500">(세부 업무마다 체크 → 내 진행률 자동 계산)</span></label>
-      <div class="subin">${mySubs.map(s => `<div class="sitem" data-sid="${esc(s.id)}" data-v="${s.progress}">
-        <div class="st1">${sdd(s)}<b>${esc(s.title)}</b>${s.due ? `<span class="who">마감 ${esc(s.due.slice(5))}</span>` : ''}${!s.who ? '<span class="who">· 전체 공통</span>' : ''}</div>
-        <div class="sq">${[0, 25, 50, 75, 100].map(v => `<button type="button" data-sp="${v}" class="${s.progress === v ? 'on' : ''}">${v === 100 ? '✓ 완료' : v + '%'}</button>`).join('')}<output>${s.progress}%</output></div></div>`).join('')}</div>
-      <label class="l">내 진행률 <span class="sub" style="font-weight:500">(자동)</span></label>
+      ${mySubs.length ? `<label class="l">☑ 체크리스트 <span class="sub" style="font-weight:500">(끝낸 항목을 체크하세요 → 진행률 자동 계산)</span></label>
+      <div class="ckl">${mySubs.map(s => `<label class="ckr si ${s.progress === 100 ? 'on' : ''}" data-sid="${esc(s.id)}" data-v="${s.progress}" data-orig="${s.progress}">
+        <input type="checkbox" ${s.progress === 100 ? 'checked' : ''}><span class="box"></span><span class="ckt">${esc(s.title)}</span>${s.who ? '' : (subs.length > mySubs.length ? '<span class="who">공통</span>' : '')}</label>`).join('')}</div>
       <div class="range"><input type="range" name="progress" min="0" max="100" step="1" value="${me.progress}" disabled><output id="po">${me.progress}%</output></div>`
       : `<label class="l">진행률</label>
       <div class="range"><input type="range" name="progress" min="0" max="100" step="5" value="${me.progress}"><output id="po">${me.progress}%</output></div>
@@ -360,7 +369,7 @@ function bind(t) {
     sync();
   });
   f.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { f.progress.value = b.dataset.p; sync(); });
-  const items = [...f.querySelectorAll('.sitem')];
+  const items = [...f.querySelectorAll('.ckr.si')];
   const recalcSubs = () => {
     if (!items.length) return;
     const vals = items.map(x => +x.dataset.v), avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
@@ -369,13 +378,13 @@ function bind(t) {
     else if (f.status.value === '완료') f.querySelector('[value=진행중]').checked = true;
     sync();
   };
-  items.forEach(it => it.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
-    it.dataset.v = b.dataset.sp; it.querySelector('output').textContent = b.dataset.sp + '%';
-    it.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b)); recalcSubs();
+  items.forEach(it => it.querySelector('input').addEventListener('change', e => {
+    const o = +it.dataset.orig; it.dataset.v = e.target.checked ? 100 : (o === 100 ? 0 : o);
+    it.classList.toggle('on', e.target.checked); recalcSubs();
   }));
   if (items.length) f.addEventListener('change', e => {
     if (e.target.name === 'status' && e.target.value === '완료') {           // 완료 선택 → 내 세부 업무 모두 완료
-      items.forEach(it => { it.dataset.v = 100; it.querySelector('output').textContent = '100%'; it.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x.dataset.sp === '100')); });
+      items.forEach(it => { it.dataset.v = 100; it.querySelector('input').checked = true; it.classList.add('on'); });
       recalcSubs();
     }
   });
