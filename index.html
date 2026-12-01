@@ -46,7 +46,7 @@
   .stat.over .v{color:var(--over)} .stat.soon .v{color:var(--soon)} .stat.risk .v{color:var(--risk)} .stat.nr .v{color:var(--near)} .stat.done .v{color:var(--done)}
   .toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
   .toolbar input,.toolbar select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
-  .toolbar input[type=search]{min-width:220px}
+  .toolbar input[type=search]{min-width:160px;flex:0 1 240px}
   .count{color:var(--sub);font-size:13px}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
   table{border-collapse:collapse;width:100%}
@@ -265,33 +265,55 @@
   .qsel.imp-2{background:#fffaeb;border-color:#fedf89;color:#93370d}
   .qsel.imp-1{background:#f9fafb;color:#667085}
   #tbody tr.imp-row-3 td:first-child{box-shadow:inset 3px 0 0 #f04438}
-  /* 업무 현황 (간결한 표) */
-  table.dash{width:100%}
-  table.dash th{font-size:12.5px}
+  /* 업무 현황 (간결한 표) — 열 너비 고정으로 머리줄·묶음줄·업무줄이 같은 세로선에 맞춰짐 */
+  table.dash{width:100%;table-layout:fixed}
+  table.dash .cw-who{width:18%} table.dash .cw-imp{width:122px} table.dash .cw-due{width:156px} table.dash .cw-st{width:290px}
+  table.dash th{font-size:12px;letter-spacing:.02em;padding:11px 16px;background:#f8fafc;color:#667085}
   #tbody tr.trow{cursor:pointer}
-  #tbody tr.trow td{padding:13px 14px;vertical-align:middle}
+  #tbody tr.trow td{padding:0 16px;height:52px;vertical-align:middle;border-top:1px solid #eef1f5}
+  #tbody tr.in-grp td.c-title{padding-left:52px}
   @media (hover:hover){#tbody tr.trow:hover td{background:#f6f9ff}}
   #tbody tr.trow:focus{outline:2px solid #c7d4fb;outline-offset:-2px}
-  #tbody .c-title .ttl{font-weight:700;font-size:14.5px;color:var(--text)}
-  #tbody .c-title .chip{font-size:11px;padding:1px 6px;vertical-align:1px}
+  #tbody .tw{display:flex;align-items:center;gap:6px;min-width:0}
+  #tbody .tw .ttl{font-weight:650;font-size:14.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  #tbody .tw .chip,#tbody .tw .chkmini{flex:none}
+  #tbody .c-title .chip{font-size:11px;padding:1px 6px}
   .chip.test{background:#fef3c7;color:#92400e}
-  .chkmini{display:inline-block;font-size:11.5px;font-weight:700;color:#475467;background:#f2f4f7;border-radius:6px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+  .chkmini{display:inline-block;font-size:11.5px;font-weight:700;color:#475467;background:#f2f4f7;border-radius:6px;padding:1px 7px}
   .chkmini.all{background:#dcfae6;color:#067647}
+  #tbody .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #tbody .c-who{font-size:13.5px;color:#344054}
   #tbody .c-who .wdone{color:#98a2b3}
+  #tbody .c-imp{white-space:nowrap}
   .impb{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
   .impb.imp-3{background:#fef3f2;color:#b42318}.impb.imp-2{background:#fffaeb;color:#93370d}.impb.imp-1{background:#f2f4f7;color:#667085}
-  .prb{display:inline-block;font-size:11px;color:var(--sub);margin-left:5px;white-space:nowrap}
-  #tbody .c-due{white-space:nowrap}
-  #tbody .c-due .dd{min-width:58px;text-align:center}
-  #tbody .c-due .dt{font-size:12.5px;color:var(--sub);margin-left:6px}
-  #tbody .c-st .stw{white-space:nowrap;display:flex;align-items:center;gap:8px}
-  #tbody .c-st .chip{min-width:46px;text-align:center}
-  #tbody .c-st .bar{width:70px;flex:none}
-  #tbody .c-st .pct{font-size:13px;min-width:34px}
-  #tbody .c-st .warn{margin:0;font-size:11.5px}
+  .prb{display:inline-block;font-size:11.5px;color:var(--sub);margin-left:6px;white-space:nowrap}
+  #tbody .c-due,#tbody .g-due{white-space:nowrap}
+  #tbody .c-due .dd,#tbody .g-due .dd{display:inline-block;min-width:54px;text-align:center}
+  #tbody .c-due .dt,#tbody .g-due .dt{font-size:12.5px;color:var(--sub);margin-left:8px}
+  #tbody .g-due .dt{font-size:11.5px}
+  #tbody .stw{white-space:nowrap;display:grid;grid-template-columns:54px 1fr 40px 44px;align-items:center;gap:10px}
+  #tbody .stw .chip{text-align:center;padding:2px 0}
+  #tbody .stw .bar{width:auto;min-width:40px}
+  #tbody .stw .pct{font-size:13px;text-align:right}
+  #tbody .stw .warn{margin:0;font-size:11.5px}
+  #tbody .stw .glbl{font-size:12px;color:var(--sub);text-align:center}
+  #tbody tr.grp-row .stw{grid-template-columns:54px 1fr 40px 44px}
+  #tbody tr.grp-row td{height:50px;padding:0 16px;vertical-align:middle}
+  #tbody tr.grp-row td.g-name{overflow:hidden}
+  #tbody tr.grp-row .grp{flex-wrap:nowrap;min-width:0}
+  #tbody tr.grp-row .grp-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #tbody tr.grp-row .grp-m{white-space:nowrap}
+  #tbody tr.in-grp td:first-child,#tbody tr.imp-row-3 td:first-child{box-shadow:none}
   tr.is-done .ttl{color:#667085!important}
-  .grp-menu{border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:12.5px;padding:4px 6px;cursor:pointer;color:#344054}
+  /* 요약 카드: 데스크톱에서는 낮고 가로로 (이름 왼쪽 · 숫자 오른쪽) */
+  @media (min-width:761px){
+    .stats{gap:10px;margin-bottom:14px}
+    .stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 16px;min-height:0}
+    .stat .k{font-size:13px;color:#475467;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stat .v{font-size:22px;line-height:1}
+  }
+  .grp-menu{border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit;font-size:13px;padding:3px 2px;cursor:pointer;color:#344054;width:44px;text-align:center}
   .kv .qsel{display:inline-block;width:auto;margin:0 6px 0 0}
   .rtxtc{min-width:300px}
   .rtxt{white-space:pre-wrap!important;word-break:break-word;line-height:1.6}
@@ -409,7 +431,18 @@
     .srow input[data-s=title]{font-size:15px;padding:9px 10px}
     .sedit .wh .hint{flex-basis:100%;order:3}
     #tbody tr.grp-row{display:block;background:#eef3fb;border:1px solid #d6dff0;border-radius:14px;padding:10px 12px;margin:14px 0 8px}
-    #tbody tr.grp-row td{display:block;background:transparent;border:0;padding:0;text-align:left}
+    #tbody tr.grp-row{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 10px}
+    #tbody tr.grp-row td{display:block;background:transparent;border:0;padding:0!important;height:auto!important;text-align:left}
+    #tbody tr.grp-row td::before{display:none}
+    #tbody tr.grp-row td.g-name{flex:1 1 100%}
+    #tbody tr.grp-row td.g-x,#tbody tr.grp-none td.g-st{display:none}
+    #tbody tr.grp-row td.g-st{flex:1 1 auto}
+    #tbody tr.grp-row .stw{grid-template-columns:auto 1fr 40px 44px}
+    #tbody tr.in-grp td.c-title{padding-left:0}
+    #tbody tr.trow td{height:auto;border-top:0}
+    #tbody .stw{grid-template-columns:auto 60px 36px auto;gap:8px}
+    #tbody .stw .chip{padding:2px 8px}
+    #tbody .stw .wslot:empty{display:none}
     #tbody tr.in-grp{margin-left:8px;border-left:3px solid #c7d4fb}
     #tbody tr.in-grp td:first-child{box-shadow:none}
     .toolbar #btnCat{flex:1 1 auto}
@@ -498,8 +531,8 @@
     <button class="btn" id="btnCat">📁 대분류 묶기</button>
     <button class="btn primary" id="btnDashAdd">+ 업무 등록</button>
   </div>
-  <div class="panel"><table class="dash">
-    <thead><tr><th>업무명</th><th style="width:22%">담당자</th><th style="width:96px">중요도</th><th style="width:150px">마감일</th><th style="width:210px">현재 상태</th></tr></thead>
+  <div class="panel"><table class="dash"><colgroup><col><col class="cw-who"><col class="cw-imp"><col class="cw-due"><col class="cw-st"></colgroup>
+    <thead><tr><th>업무명</th><th>담당자</th><th>중요도</th><th>마감일</th><th>현재 상태</th></tr></thead>
     <tbody id="tbody"></tbody></table></div>
   <div class="hint" style="margin-top:8px">업무를 누르면 상세(체크리스트·작업자별 현황·보고 기록)와 카톡·메일·수정·완료 메뉴가 열립니다.</div>
 </section>
@@ -1140,11 +1173,11 @@ function renderTasks() {
       const done = !isOpen(t), ss = t.subtasks || [], sd = ss.filter(x => x.status === '완료').length;
       const ws = t.workers, who = ws.slice(0, 3).map(w => `<span class="${w.status === '완료' ? 'wdone' : ''}">${esc(w.name)}${w.status === '완료' ? '✓' : ''}</span>`).join(', ') + (ws.length > 3 ? ` 외 ${ws.length - 3}명` : '');
       return `<tr class="trow ${done ? 'is-done' : ''} ${done ? '' : 'imp-row-' + t.importance}" data-id="${esc(t.id)}" data-act="detail" tabindex="0">
-      <td class="c-title"><span class="ttl">${esc(t.title)}</span>${t.recurId ? ' <span class="chip rep">반복</span>' : ''}${t.id === 'TEST' ? ' <span class="chip test">🧪 테스트</span>' : ''}${ss.length ? ` <span class="chkmini ${sd === ss.length ? 'all' : ''}" title="체크리스트 ${sd}/${ss.length} 완료">☑ ${sd}/${ss.length}</span>` : ''}</td>
-      <td class="c-who">${who}</td>
+      <td class="c-title"><div class="tw"><span class="ttl" title="${esc(t.title)}">${esc(t.title)}</span>${t.recurId ? '<span class="chip rep">반복</span>' : ''}${t.id === 'TEST' ? '<span class="chip test">🧪 테스트</span>' : ''}${ss.length ? `<span class="chkmini ${sd === ss.length ? 'all' : ''}" title="체크리스트 ${sd}/${ss.length} 완료">☑ ${sd}/${ss.length}</span>` : ''}</div></td>
+      <td class="c-who"><div class="ell">${who}</div></td>
       <td class="c-imp"><span class="impb imp-${t.importance}">${IMP[t.importance]}</span>${t.priority ? `<span class="prb">${t.priority}순위</span>` : ''}</td>
       <td class="c-due"><span class="dd ${ddClass(t)}">${done ? '완료' : ddLabel(t.dday)}</span><span class="dt">${esc(String(t.due || '-').slice(2).replace(/-/g, '.'))}</span></td>
-      <td class="c-st"><div class="stw"><span class="chip s-${esc(t.status)}">${esc(t.status)}</span><span class="bar"><i class="${done ? 'ok' : ''}" style="width:${t.progress}%"></i></span><b class="pct">${t.progress}%</b>${t.risk && !done ? '<span class="warn" title="마감예상일이 마감일보다 늦음">▲지연</span>' : ''}</div></td></tr>`;
+      <td class="c-st"><div class="stw"><span class="chip s-${esc(t.status)}">${esc(t.status)}</span><span class="bar"><i class="${done ? 'ok' : ''}" style="width:${t.progress}%"></i></span><b class="pct">${t.progress}%</b><span class="wslot">${t.risk && !done ? '<span class="warn" title="마감예상일이 마감일보다 늦음">▲지연</span>' : ''}</span></div></td></tr>`;
     });
 }
 /* ---------- 대분류 묶음 ---------- */
@@ -1162,15 +1195,12 @@ function groupRows(list, row) {
     const avg = all.length ? Math.round(all.reduce((s, t) => s + t.progress, 0) / all.length) : 0;
     const near = open.filter(t => t.dday !== null).sort((a, b) => a.dday - b.dday)[0];
     const folded = !!FOLD[c];
-    const head = `<tr class="grp-row ${c ? '' : 'grp-none'}" data-cat="${esc(c)}"><td colspan="5"><div class="grp">
-      <button class="grp-tg" data-gact="fold" title="${folded ? '펼치기' : '접기'}">${folded ? '▶' : '▼'}</button>
-      <span class="grp-nm">${c ? '📁 ' + esc(c) : '미분류'}</span>
-      <span class="grp-m">${open.length ? `진행 중 <b>${open.length}</b> / ${all.length}건` : `${all.length}건`}</span>
-      ${c ? `<span class="grp-p"><span class="bar"><i class="${open.length ? '' : 'ok'}" style="width:${avg}%"></i></span><b>${avg}%</b></span>` : ''}
-      ${near ? `<span class="dd ${ddClass(near)}" title="가장 가까운 마감: ${esc(near.title)}">${ddLabel(near.dday)}</span>` : (c && !open.length ? '<span class="chip s-완료">모두 완료</span>' : '')}
-      <span class="sp"></span>
-      ${c ? `<select class="grp-menu" title="대분류 관리"><option value="">⋯ 관리</option><option value="add">+ 업무 넣기</option><option value="rename">이름 바꾸기</option><option value="ungroup">묶음 풀기</option></select>` : ''}
-    </div></td></tr>`;
+    const head = `<tr class="grp-row ${c ? '' : 'grp-none'}" data-cat="${esc(c)}">
+      <td class="g-name" colspan="3"><div class="grp"><button class="grp-tg" data-gact="fold" title="${folded ? '펼치기' : '접기'}">${folded ? '▶' : '▼'}</button>
+        <span class="grp-nm">${c ? '📁 ' + esc(c) : '미분류'}</span><span class="grp-m">${open.length ? `진행 중 <b>${open.length}</b> / ${all.length}건` : `${all.length}건`}</span></div></td>
+      <td class="g-due">${near ? `<span class="dd ${ddClass(near)}" title="가장 가까운 마감: ${esc(near.title)}">${ddLabel(near.dday)}</span><span class="dt">가장 급한 마감</span>` : (c && !open.length ? '<span class="chip s-완료">모두 완료</span>' : '')}</td>
+      <td class="g-st"><div class="stw">${c ? `<span class="glbl">평균</span><span class="bar"><i class="${open.length ? '' : 'ok'}" style="width:${avg}%"></i></span><b class="pct">${avg}%</b>
+        <select class="grp-menu" title="대분류 관리"><option value="">⋯</option><option value="add">+ 업무 넣기</option><option value="rename">이름 바꾸기</option><option value="ungroup">묶음 풀기</option></select>` : ''}</div></td></tr>`;
     return head + (folded ? '' : ts.map(t => row(t).replace('<tr class="', '<tr class="in-grp ')).join(''));
   }).join('');
 }
